@@ -11,6 +11,8 @@ import 'package:mime/mime.dart';
 import 'package:neo_messaging_app/features/chat_app_ui/src/widgets/chat.dart';
 import 'package:neo_messaging_app/features/chat_app_ui/src/widgets/message/pdf_reader.dart';
 import 'package:neo_messaging_app/features/chat_app_ui/src/widgets/message/video_message.dart';
+import 'package:neo_messaging_app/services/provider_service.dart';
+import 'package:neo_messaging_app/services/state_service.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
@@ -51,6 +53,9 @@ class _ChatPageState extends State<ChatPage> {
   }
 
   void _handleAttachmentPressed() {
+    final viewModel = context.read(ProviderService.keyboardProvider);
+    viewModel.isKeyboardVisible = false;
+    viewModel.setState();
     showModalBottomSheet<void>(
       context: context,
       builder: (BuildContext context) => SafeArea(
@@ -301,16 +306,23 @@ class _ChatPageState extends State<ChatPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: Chat(
-          messages: _messages,
-          onVoiceSendPressed: _handleVoiceSendPressed,
-          onAttachmentPressed: _handleAttachmentPressed,
-          onMessageTap: _handleMessageTap,
-          onPreviewDataFetched: _handlePreviewDataFetched,
-          onSendPressed: _handleSendPressed,
-          showUserAvatars: true,
-          showUserNames: true,
-          user: _user,
+        body: GestureDetector(
+          onTap: () {
+            final viewModel = context.read(ProviderService.keyboardProvider);
+            viewModel.isKeyboardVisible = false;
+            viewModel.setState();
+          },
+          child: Chat(
+            messages: _messages,
+            onVoiceSendPressed: _handleVoiceSendPressed,
+            onAttachmentPressed: _handleAttachmentPressed,
+            onMessageTap: _handleMessageTap,
+            onPreviewDataFetched: _handlePreviewDataFetched,
+            onSendPressed: _handleSendPressed,
+            showUserAvatars: true,
+            showUserNames: true,
+            user: _user,
+          ),
         ),
       );
 }

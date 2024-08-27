@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+Keyimport 'package:neo_messaging_app/features/chat_app_ui/chat_main_page.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
 
 import 'features/contacts/screens/contact_list_screen.dart';
@@ -127,9 +128,10 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   Widget build(BuildContext context) {
     return const Scaffold(
-      body: ContactListScreen(),
+      body:
+      // ContactListScreen(),
 
-      // ChatPage(),
+      ChatPage(),
 
     );
   }

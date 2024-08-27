@@ -5,7 +5,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:neo_messaging_app/features/chat_app_ui/flutter_chat_ui.dart';
+import 'package:neo_messaging_app/features/keyboard/virtual_keyboard_custom_layout_onex.dart';
+import 'package:neo_messaging_app/services/provider_service.dart';
+import 'package:neo_messaging_app/services/state_service.dart';
+import 'package:neo_messaging_app/view_models/keyboard_viewmodel.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
@@ -56,6 +61,9 @@ class _InputState extends State<Input> {
   String audioExtension = '.flac';
 
   void _startRecording() async {
+    final viewModel = context.read(ProviderService.keyboardProvider);
+    viewModel.isKeyboardVisible = false;
+    viewModel.setState();
     setState(() {
       _isRecording = true;
       _recordDuration = 0;
@@ -182,7 +190,7 @@ class _InputState extends State<Input> {
     });
   }
 
-  Widget _inputBuilder() {
+  Widget _inputBuilder(KeyboardViewModel viewModel) {
     final query = MediaQuery.of(context);
     final buttonPadding = InheritedChatTheme.of(context)
         .theme
@@ -219,133 +227,165 @@ class _InputState extends State<Input> {
           surfaceTintColor:
               InheritedChatTheme.of(context).theme.inputSurfaceTintColor,
           elevation: InheritedChatTheme.of(context).theme.inputElevation,
-          child: Container(
-            decoration:
-                InheritedChatTheme.of(context).theme.inputContainerDecoration,
-            padding: safeAreaInsets,
-            child: Row(
-              textDirection: TextDirection.ltr,
-              children: [
-                if (widget.onAttachmentPressed != null && !_isRecording)
-                  AttachmentButton(
-                    isLoading: widget.isAttachmentUploading ?? false,
-                    onPressed: widget.onAttachmentPressed,
-                    padding: buttonPadding,
-                  ),
-                Expanded(
-                  child: _isRecording
-                      ? Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            const SizedBox(width: 8),
-                            IconButton(
-                              onPressed: _stopRecording,
-                              icon: const Icon(Icons.stop_circle_rounded,
-                                  color: secondary),
-                            ),
-                            const SizedBox(width: 8),
-                            Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
+          child: Column(
+            children: [
+              Container(
+                decoration: InheritedChatTheme.of(context)
+                    .theme
+                    .inputContainerDecoration,
+                padding: safeAreaInsets,
+                child: Row(
+                  textDirection: TextDirection.ltr,
+                  children: [
+                    if (widget.onAttachmentPressed != null && !_isRecording)
+                      AttachmentButton(
+                        isLoading: widget.isAttachmentUploading ?? false,
+                        onPressed: widget.onAttachmentPressed,
+                        padding: buttonPadding,
+                      ),
+                    Expanded(
+                      child: _isRecording
+                          ? Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                               children: [
-                                Text(
-                                  'Message recording...',
-                                  style: InheritedChatTheme.of(context)
-                                      .theme
-                                      .inputTextStyle
-                                      .copyWith(
-                                        color: InheritedChatTheme.of(context)
-                                            .theme
-                                            .inputTextColor,
-                                      ),
+                                const SizedBox(width: 8),
+                                IconButton(
+                                  onPressed: _stopRecording,
+                                  icon: const Icon(Icons.stop_circle_rounded,
+                                      color: secondary),
                                 ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  '$_recordDuration seconds',
-                                  style: InheritedChatTheme.of(context)
-                                      .theme
-                                      .inputTextStyle
-                                      .copyWith(
-                                        color: InheritedChatTheme.of(context)
-                                            .theme
-                                            .inputTextColor,
-                                      ),
+                                const SizedBox(width: 8),
+                                Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      'Message recording...',
+                                      style: InheritedChatTheme.of(context)
+                                          .theme
+                                          .inputTextStyle
+                                          .copyWith(
+                                            color:
+                                                InheritedChatTheme.of(context)
+                                                    .theme
+                                                    .inputTextColor,
+                                          ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '$_recordDuration seconds',
+                                      style: InheritedChatTheme.of(context)
+                                          .theme
+                                          .inputTextStyle
+                                          .copyWith(
+                                            color:
+                                                InheritedChatTheme.of(context)
+                                                    .theme
+                                                    .inputTextColor,
+                                          ),
+                                    ),
+                                  ],
                                 ),
+                                const SizedBox(width: 8),
                               ],
+                            )
+                          : Padding(
+                              padding: textPadding,
+                              child: TextField(
+                                enabled: widget.options.enabled,
+                                autocorrect: widget.options.autocorrect,
+                                autofocus: widget.options.autofocus,
+                                enableSuggestions:
+                                    widget.options.enableSuggestions,
+                                controller: _textController,
+                                cursorColor: InheritedChatTheme.of(context)
+                                    .theme
+                                    .inputTextCursorColor,
+                                decoration: InheritedChatTheme.of(context)
+                                    .theme
+                                    .inputTextDecoration
+                                    .copyWith(
+                                      hintStyle: InheritedChatTheme.of(context)
+                                          .theme
+                                          .inputTextStyle
+                                          .copyWith(
+                                            color:
+                                                InheritedChatTheme.of(context)
+                                                    .theme
+                                                    .inputTextColor
+                                                    .withOpacity(0.5),
+                                          ),
+                                      hintText: InheritedL10n.of(context)
+                                          .l10n
+                                          .inputPlaceholder,
+                                    ),
+                                focusNode: _inputFocusNode,
+                                keyboardType: widget.options.keyboardType,
+                                maxLines: 5,
+                                minLines: 1,
+                                onChanged: widget.options.onTextChanged,
+                                onTap: () {
+                                  viewModel.isKeyboardVisible = true;
+                                  viewModel.controllerKeyboard =
+                                      _textController;
+                                  viewModel.setState();
+                                },
+                                style: InheritedChatTheme.of(context)
+                                    .theme
+                                    .inputTextStyle
+                                    .copyWith(
+                                      color: InheritedChatTheme.of(context)
+                                          .theme
+                                          .inputTextColor,
+                                    ),
+                                textCapitalization:
+                                    TextCapitalization.sentences,
+                              ),
                             ),
-                            const SizedBox(width: 8),
-                          ],
-                        )
-                      : Padding(
-                          padding: textPadding,
-                          child: TextField(
-                            enabled: widget.options.enabled,
-                            autocorrect: widget.options.autocorrect,
-                            autofocus: widget.options.autofocus,
-                            enableSuggestions: widget.options.enableSuggestions,
-                            controller: _textController,
-                            cursorColor: InheritedChatTheme.of(context)
-                                .theme
-                                .inputTextCursorColor,
-                            decoration: InheritedChatTheme.of(context)
-                                .theme
-                                .inputTextDecoration
-                                .copyWith(
-                                  hintStyle: InheritedChatTheme.of(context)
-                                      .theme
-                                      .inputTextStyle
-                                      .copyWith(
-                                        color: InheritedChatTheme.of(context)
-                                            .theme
-                                            .inputTextColor
-                                            .withOpacity(0.5),
-                                      ),
-                                  hintText: InheritedL10n.of(context)
-                                      .l10n
-                                      .inputPlaceholder,
+                    ),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight:
+                            buttonPadding.bottom + buttonPadding.top + 24,
+                      ),
+                      child: (_sendButtonVisible || _isRecording)
+                          ? SendButton(
+                              onPressed: _isRecording
+                                  ? _handleVoiceSendPressed
+                                  : _handleSendPressed,
+                              padding: buttonPadding,
+                            )
+                          : Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: IconButton(
+                                onPressed: _startRecording,
+                                icon: const Icon(
+                                  Icons.mic,
+                                  size: 28,
+                                  color: secondary,
                                 ),
-                            focusNode: _inputFocusNode,
-                            keyboardType: widget.options.keyboardType,
-                            maxLines: 5,
-                            minLines: 1,
-                            onChanged: widget.options.onTextChanged,
-                            onTap: widget.options.onTextFieldTap,
-                            style: InheritedChatTheme.of(context)
-                                .theme
-                                .inputTextStyle
-                                .copyWith(
-                                  color: InheritedChatTheme.of(context)
-                                      .theme
-                                      .inputTextColor,
-                                ),
-                            textCapitalization: TextCapitalization.sentences,
-                          ),
-                        ),
+                              ),
+                            ),
+                    ),
+                  ],
                 ),
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: buttonPadding.bottom + buttonPadding.top + 24,
+              ),
+              if (viewModel.isKeyboardVisible)
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: SizedBox(
+                    height: 182,
+                    child: KeyboardAux(
+                      languageChangeCallback: () {
+                        viewModel.showSelectionDialog();
+                      },
+                      focus: _inputFocusNode,
+                      controller: viewModel.controllerKeyboard,
+                      typeLayout: viewModel.typeLayout,
+                      keyboardLanguage: viewModel.userLanguage,
+                    ),
                   ),
-                  child: (_sendButtonVisible || _isRecording)
-                      ? SendButton(
-                          onPressed: _isRecording
-                              ? _handleVoiceSendPressed
-                              : _handleSendPressed,
-                          padding: buttonPadding,
-                        )
-                      : Padding(
-                          padding: const EdgeInsets.all(8.0),
-                          child: IconButton(
-                            onPressed: _startRecording,
-                            icon: const Icon(
-                              Icons.mic,
-                              size: 28,
-                              color: secondary,
-                            ),
-                          ),
-                        ),
                 ),
-              ],
-            ),
+            ],
           ),
         ),
       ),
@@ -373,10 +413,16 @@ class _InputState extends State<Input> {
   }
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) {
+    return Consumer(builder: (context, ref, child) {
+      final viewModel = ref.watch(ProviderService.keyboardProvider);
+
+      return GestureDetector(
         onTap: () => _inputFocusNode.requestFocus(),
-        child: _inputBuilder(),
+        child: _inputBuilder(viewModel),
       );
+    });
+  }
 }
 
 @immutable
