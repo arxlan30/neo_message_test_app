@@ -1,0 +1,21 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:neo_messaging_app/features/contacts/services/contact_history_service.dart';
+import 'package:neo_messaging_app/models/contact_model/database/contact_database.dart';
+import 'package:neo_messaging_app/services/state_service.dart';
+import 'package:neo_messaging_app/view_models/keyboard_theme_viewmodel.dart';
+import 'package:neo_messaging_app/view_models/keyboard_viewmodel.dart';
+
+class ProviderService {
+  ProviderService._();
+
+  static ChangeNotifierProvider<KeyboardViewModel> keyboardProvider =
+      StateService.createProvider(() => KeyboardViewModel());
+  static ChangeNotifierProvider<KeyboardThemeViewmodel> keyboardThemeProvider =
+      StateService.createProvider(() => KeyboardThemeViewmodel());
+  static ChangeNotifierProvider<ContactHistoryService>
+      contactHistoryServiceProvider =
+      StateService.createProvider(() => ContactHistoryService());
+  static Provider contactDatabaseProvider = Provider<ContactDatabase>((ref) {
+    return ContactDatabase();
+  });
+}
