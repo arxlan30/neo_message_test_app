@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:neo_messaging_app/services/provider_service.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
@@ -621,7 +622,48 @@ class ChatState extends State<Chat> {
   }
 
   @override
-  Widget build(BuildContext context) => InheritedUser(
+  Widget build(BuildContext context) => Scaffold(
+      appBar: AppBar(
+        elevation: 0,
+        automaticallyImplyLeading: false,
+        backgroundColor: Colors.white,
+        flexibleSpace: SafeArea(
+          child: Container(
+            padding: const EdgeInsets.only(right: 16,top: 5),
+            child: Row(
+              children: <Widget>[
+                IconButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  icon: const Icon(
+                    Icons.arrow_back,
+                    color: Colors.black,
+                  ),
+                ),
+                const SizedBox(
+                  width: 2,
+                ),
+                 CircleAvatar(
+                  backgroundImage: const NetworkImage(
+                      "https://i.pravatar.cc/300?u=e52552f4-835d-4dbe-ba77-b076e659774d"),
+                  maxRadius: 15.r,
+                ),
+                SizedBox(
+                  width: 12.w,
+                ),
+                const Text(
+                  "Kriss Benwat",
+                  style: TextStyle(
+                      fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+
+              ],
+            ),
+          ),
+        ),
+      ),
+      body: InheritedUser(
         user: widget.user,
         child: InheritedChatTheme(
           theme: widget.theme,
@@ -708,5 +750,5 @@ class ChatState extends State<Chat> {
             ),
           ),
         ),
-      );
+      ));
 }

@@ -70,7 +70,6 @@ class ContactListScreen extends StatelessWidget {
                 if (contactsForInitial.isEmpty) {
                   return const SizedBox.shrink();
                 }
-
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -161,7 +160,6 @@ class ContactListScreen extends StatelessWidget {
       }
       groupedContacts[initial]!.add(contact);
     }
-
     return groupedContacts;
   }
 
