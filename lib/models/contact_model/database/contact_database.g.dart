@@ -671,81 +671,6 @@ typedef $$ContactsTableUpdateCompanionBuilder = ContactsCompanion Function({
   Value<int> isFavourite,
 });
 
-class $$ContactsTableTableManager extends RootTableManager<
-    _$ContactDatabase,
-    $ContactsTable,
-    Contact,
-    $$ContactsTableFilterComposer,
-    $$ContactsTableOrderingComposer,
-    $$ContactsTableCreateCompanionBuilder,
-    $$ContactsTableUpdateCompanionBuilder> {
-  $$ContactsTableTableManager(_$ContactDatabase db, $ContactsTable table)
-      : super(TableManagerState(
-          db: db,
-          table: table,
-          filteringComposer:
-              $$ContactsTableFilterComposer(ComposerState(db, table)),
-          orderingComposer:
-              $$ContactsTableOrderingComposer(ComposerState(db, table)),
-          updateCompanionCallback: ({
-            Value<int?> id = const Value.absent(),
-            Value<String> firstName = const Value.absent(),
-            Value<String> lastName = const Value.absent(),
-            Value<String> middleName = const Value.absent(),
-            Value<String> company = const Value.absent(),
-            Value<ContactInfo?> primaryContact = const Value.absent(),
-            Value<ContactInfo?> secondaryContact = const Value.absent(),
-            Value<ContactInfo?> alternativeContact = const Value.absent(),
-            Value<List<Phone>> phones = const Value.absent(),
-            Value<List<Email>> emails = const Value.absent(),
-            Value<String> profilePicture = const Value.absent(),
-            Value<int> isFavourite = const Value.absent(),
-          }) =>
-              ContactsCompanion(
-            id: id,
-            firstName: firstName,
-            lastName: lastName,
-            middleName: middleName,
-            company: company,
-            primaryContact: primaryContact,
-            secondaryContact: secondaryContact,
-            alternativeContact: alternativeContact,
-            phones: phones,
-            emails: emails,
-            profilePicture: profilePicture,
-            isFavourite: isFavourite,
-          ),
-          createCompanionCallback: ({
-            Value<int?> id = const Value.absent(),
-            required String firstName,
-            Value<String> lastName = const Value.absent(),
-            Value<String> middleName = const Value.absent(),
-            Value<String> company = const Value.absent(),
-            Value<ContactInfo?> primaryContact = const Value.absent(),
-            Value<ContactInfo?> secondaryContact = const Value.absent(),
-            Value<ContactInfo?> alternativeContact = const Value.absent(),
-            Value<List<Phone>> phones = const Value.absent(),
-            Value<List<Email>> emails = const Value.absent(),
-            Value<String> profilePicture = const Value.absent(),
-            Value<int> isFavourite = const Value.absent(),
-          }) =>
-              ContactsCompanion.insert(
-            id: id,
-            firstName: firstName,
-            lastName: lastName,
-            middleName: middleName,
-            company: company,
-            primaryContact: primaryContact,
-            secondaryContact: secondaryContact,
-            alternativeContact: alternativeContact,
-            phones: phones,
-            emails: emails,
-            profilePicture: profilePicture,
-            isFavourite: isFavourite,
-          ),
-        ));
-}
-
 class $$ContactsTableFilterComposer
     extends FilterComposer<_$ContactDatabase, $ContactsTable> {
   $$ContactsTableFilterComposer(super.$state);
@@ -883,6 +808,100 @@ class $$ContactsTableOrderingComposer
       builder: (column, joinBuilders) =>
           ColumnOrderings(column, joinBuilders: joinBuilders));
 }
+
+class $$ContactsTableTableManager extends RootTableManager<
+    _$ContactDatabase,
+    $ContactsTable,
+    Contact,
+    $$ContactsTableFilterComposer,
+    $$ContactsTableOrderingComposer,
+    $$ContactsTableCreateCompanionBuilder,
+    $$ContactsTableUpdateCompanionBuilder,
+    (Contact, BaseReferences<_$ContactDatabase, $ContactsTable, Contact>),
+    Contact,
+    PrefetchHooks Function()> {
+  $$ContactsTableTableManager(_$ContactDatabase db, $ContactsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          filteringComposer:
+              $$ContactsTableFilterComposer(ComposerState(db, table)),
+          orderingComposer:
+              $$ContactsTableOrderingComposer(ComposerState(db, table)),
+          updateCompanionCallback: ({
+            Value<int?> id = const Value.absent(),
+            Value<String> firstName = const Value.absent(),
+            Value<String> lastName = const Value.absent(),
+            Value<String> middleName = const Value.absent(),
+            Value<String> company = const Value.absent(),
+            Value<ContactInfo?> primaryContact = const Value.absent(),
+            Value<ContactInfo?> secondaryContact = const Value.absent(),
+            Value<ContactInfo?> alternativeContact = const Value.absent(),
+            Value<List<Phone>> phones = const Value.absent(),
+            Value<List<Email>> emails = const Value.absent(),
+            Value<String> profilePicture = const Value.absent(),
+            Value<int> isFavourite = const Value.absent(),
+          }) =>
+              ContactsCompanion(
+            id: id,
+            firstName: firstName,
+            lastName: lastName,
+            middleName: middleName,
+            company: company,
+            primaryContact: primaryContact,
+            secondaryContact: secondaryContact,
+            alternativeContact: alternativeContact,
+            phones: phones,
+            emails: emails,
+            profilePicture: profilePicture,
+            isFavourite: isFavourite,
+          ),
+          createCompanionCallback: ({
+            Value<int?> id = const Value.absent(),
+            required String firstName,
+            Value<String> lastName = const Value.absent(),
+            Value<String> middleName = const Value.absent(),
+            Value<String> company = const Value.absent(),
+            Value<ContactInfo?> primaryContact = const Value.absent(),
+            Value<ContactInfo?> secondaryContact = const Value.absent(),
+            Value<ContactInfo?> alternativeContact = const Value.absent(),
+            Value<List<Phone>> phones = const Value.absent(),
+            Value<List<Email>> emails = const Value.absent(),
+            Value<String> profilePicture = const Value.absent(),
+            Value<int> isFavourite = const Value.absent(),
+          }) =>
+              ContactsCompanion.insert(
+            id: id,
+            firstName: firstName,
+            lastName: lastName,
+            middleName: middleName,
+            company: company,
+            primaryContact: primaryContact,
+            secondaryContact: secondaryContact,
+            alternativeContact: alternativeContact,
+            phones: phones,
+            emails: emails,
+            profilePicture: profilePicture,
+            isFavourite: isFavourite,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ));
+}
+
+typedef $$ContactsTableProcessedTableManager = ProcessedTableManager<
+    _$ContactDatabase,
+    $ContactsTable,
+    Contact,
+    $$ContactsTableFilterComposer,
+    $$ContactsTableOrderingComposer,
+    $$ContactsTableCreateCompanionBuilder,
+    $$ContactsTableUpdateCompanionBuilder,
+    (Contact, BaseReferences<_$ContactDatabase, $ContactsTable, Contact>),
+    Contact,
+    PrefetchHooks Function()>;
 
 class $ContactDatabaseManager {
   final _$ContactDatabase _db;

@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:neo_messaging_app/features/chat_app_ui/chat_main_page.dart';
 import 'package:neo_messaging_app/features/contacts/forms/contact_form.dart';
 import 'package:neo_messaging_app/models/contact_model/database/contact_database.dart';
 import 'package:neo_messaging_app/models/contact_model/database/contact_email.dart';
@@ -172,7 +173,12 @@ class ContactDetailScreen extends StatelessWidget {
                       IconButton(
                         icon: const Icon(Icons.message),
                         onPressed: () {
-                          // Handle message action
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const ChatPage(),
+                            ),
+                          );
                         },
                       ),
                       IconButton(

@@ -1,9 +1,9 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:neo_messaging_app/features/contacts/forms/contact_form.dart';
 import 'package:neo_messaging_app/models/chat_models/chat_user.dart';
 import 'package:neo_messaging_app/widgets/conversation_list.dart';
+
+import '../chat_app_ui/chat_main_page.dart';
 
 class ChatScreen extends StatefulWidget {
   @override
@@ -31,7 +31,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const ContactForm(),
+                            builder: (context) => const ChatPage(),
                           ),
                         );
                       },
