@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:neo_messaging_app/features/chat_app_ui/chat_main_page.dart';
 import 'package:neo_messaging_app/models/chat_models/chat_user.dart';
+import 'package:neo_messaging_app/services/provider_service.dart';
+import 'package:neo_messaging_app/services/state_service.dart';
 
 class ConversationList extends StatefulWidget {
   final ChatUsers chatUsers;
@@ -18,6 +20,15 @@ class _ConversationListState extends State<ConversationList> {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
+        final viewModel = context.read(ProviderService.keyboardProvider);
+        final homeViewModel = context.read(ProviderService.homeScreenProvider);
+
+        viewModel.isKeyboardVisible = false;
+        viewModel.searchTextController.clear();
+        viewModel.controllerKeyboard.clear();
+        homeViewModel.filteredChatUsers = chatUsers;
+        homeViewModel.setState();
+        viewModel.setState();
         Navigator.push(
           context,
           MaterialPageRoute(
@@ -26,17 +37,16 @@ class _ConversationListState extends State<ConversationList> {
         );
       },
       child: Container(
-        padding:const EdgeInsets.only(left: 16, right: 16, top: 10, bottom: 10),
+        padding:
+            const EdgeInsets.only(left: 16, right: 16, top: 10, bottom: 10),
         child: Row(
           children: <Widget>[
             Expanded(
               child: Row(
                 children: <Widget>[
-                   CircleAvatar(
-                    backgroundImage: CachedNetworkImageProvider(
-                        widget.chatUsers.image
-
-                    ),
+                  CircleAvatar(
+                    backgroundImage:
+                        CachedNetworkImageProvider(widget.chatUsers.image),
                     maxRadius: 25.r,
                   ),
                   SizedBox(
@@ -50,7 +60,7 @@ class _ConversationListState extends State<ConversationList> {
                         children: <Widget>[
                           Text(
                             widget.chatUsers.name,
-                            style:const TextStyle(fontSize: 16),
+                            style: const TextStyle(fontSize: 16),
                           ),
                           SizedBox(
                             height: 4.h,
@@ -71,11 +81,7 @@ class _ConversationListState extends State<ConversationList> {
             ),
             Text(
               widget.chatUsers.time,
-              style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight:
-                       FontWeight.bold
-                      ),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
             ),
           ],
         ),

@@ -26,7 +26,8 @@ class KeyboardViewModel extends BaseViewModel {
   // key variables to utilize the keyboard with the class KeyboardAux
   var isKeyboardVisible = false;
   var controllerKeyboard = TextEditingController();
-
+  TextEditingController searchTextController = TextEditingController();
+  FocusNode searchFocusNode = FocusNode();
   // custom sumit half specify keyboard default language layout
   TypeLayout typeLayout = TypeLayout.alphabet;
 
