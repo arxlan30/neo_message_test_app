@@ -12,12 +12,12 @@ class VirtualKeyboardKey {
     if (text == null && action != null) {
       text = action == VirtualKeyboardKeyAction.Space
           ? ' '
-          : (action == VirtualKeyboardKeyAction.Return ? '' : '');
+          : (action == VirtualKeyboardKeyAction.Return ? '\n' : '');
     }
     if (capsText == null && action != null) {
       capsText = action == VirtualKeyboardKeyAction.Space
           ? ' '
-          : (action == VirtualKeyboardKeyAction.Return ? '' : '');
+          : (action == VirtualKeyboardKeyAction.Return ? '\n' : '');
     }
   }
 }
