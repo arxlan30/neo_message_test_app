@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:metadata_god/metadata_god.dart';
 import 'package:neo_messaging_app/features/chat_app_ui/flutter_chat_ui.dart';
 import 'package:neo_messaging_app/features/keyboard/virtual_keyboard_custom_layout_onex.dart';
 import 'package:neo_messaging_app/services/provider_service.dart';
@@ -70,23 +71,28 @@ class _InputState extends State<Input> {
     });
     String audioRecordId = DateTime.now().millisecondsSinceEpoch.toString();
 
-    // String dir = (await getApplicationDocumentsDirectory()).path;
-    String dir = (await getTemporaryDirectory()).path;
+    String dir = (await getApplicationDocumentsDirectory()).path;
+    // String dir = (await getTemporaryDirectory()).path;
     final String filePath = '$dir/$audioRecordId$audioExtension';
-
+    print(filePath);
+    final dev =await  record.listInputDevices();
+    print(dev);
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       setState(() {
         _recordDuration++;
       });
     });
+    //
     await record.start(
       const RecordConfig(),
       path: filePath,
     );
   }
 
-  void _stopRecording() async {
-    if (_timer != null) {
+  void _stopRecording() async {    print("wwwww");
+
+
+  if (_timer != null) {
       _timer!.cancel();
     }
 
@@ -94,7 +100,16 @@ class _InputState extends State<Input> {
       _isRecording = false;
     });
     final path = await record.stop();
-    print(path);
+    // print("path");
+    // print(path);
+    // final filesize = File(path!).length();
+    //
+    //
+    // print(path);
+    // print(metadata.fileSize);
+    // print(metadata.durationMs);
+    // print(metadata.genre);
+    // print(metadata.title);
   }
 
   late final _inputFocusNode = FocusNode(
@@ -125,6 +140,7 @@ class _InputState extends State<Input> {
   @override
   void initState() {
     super.initState();
+    MetadataGod.initialize();
 
     _textController =
         widget.options.textEditingController ?? InputTextFieldController();
@@ -171,14 +187,15 @@ class _InputState extends State<Input> {
     });
 
     final path = await record.stop();
+    Metadata metadata = await MetadataGod.readMetadata(file: path!);
 
-    // final fileSize = await File(path ?? "").length();
     final voiceMessage = types.AudioMessage(
         author: _user,
-        duration: Duration(seconds: _recordDuration),
+        duration: Duration(milliseconds: metadata.durationMs?.toInt() ?? 0),
         id: '',
         name: '',
-        size: 222,
+        mimeType: "audio/flac",
+        size: metadata.fileSize ?? 0,
         uri: path ?? "");
 
     widget.onVoiceSendPressed(voiceMessage);

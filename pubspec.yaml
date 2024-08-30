@@ -77,6 +77,12 @@ dependencies:
   plugin_platform_interface: ^2.0.2
   ffi: ^2.1.2
   auto_size_text: ^3.0.0
+  metadata_god:
+    path: ./metadata_god
+
+
+
+
 dev_dependencies:
   drift_dev: ^2.20.0
   build_runner: ^2.4.12

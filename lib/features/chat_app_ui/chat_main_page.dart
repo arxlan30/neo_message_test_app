@@ -15,6 +15,7 @@ import 'package:neo_messaging_app/services/provider_service.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:uuid/uuid.dart';
 
 class ChatPage extends StatefulWidget {
@@ -240,17 +241,27 @@ class _ChatPageState extends State<ChatPage> {
     } else {
       if (message is types.TextMessage) {
         var text = message.text;
+        RegExp urlPattern = RegExp(
+          r'(https?:\/\/[^\s]+)',
+          caseSensitive: false,
+        );
 
-        // if (text.startsWith('http')) {
-        //   Navigator.push(
-        //     context,
-        //     MaterialPageRoute(
-        //         builder: (context) => MyBrowser(
-        //           url: text,
-        //         )),
-        //   );
-        // }
+        // Find all matches in the text
+        Iterable<RegExpMatch> matches = urlPattern.allMatches(text);
+
+        // Extract the first URL found, if any
+        if (matches.isNotEmpty) {
+          String url = matches.first.group(0)!;
+          _launchUrl(url);
+        }
       }
+    }
+  }
+
+  Future<void> _launchUrl(String url) async {
+    print(url);
+    if (!await launchUrl(Uri.parse(url))) {
+      throw Exception('Could not launch $url');
     }
   }
 

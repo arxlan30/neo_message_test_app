@@ -113,6 +113,8 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final audioMessage = widget.message as type.AudioMessage;
+
     bool sender = widget.message.author.id == _user.id;
     return Column(
       crossAxisAlignment:
@@ -157,7 +159,7 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget> {
               ),
               _position != null
                   ? Text(
-                      _printDuration(_position!),
+                _printDuration(audioMessage.duration),
                       style: TextStyle(
                           fontSize: 12, color: sender ? Colors.white : null),
                     )
