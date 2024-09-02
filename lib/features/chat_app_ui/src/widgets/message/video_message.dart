@@ -4,8 +4,6 @@ import 'package:flutter/material.dart';
 // * media_kit
 // * media_kit_video
 // * media_kit_libs_video
-import 'package:media_kit/media_kit.dart'; // Provides [Player], [Media], [Playlist] etc.
-import 'package:media_kit_video/media_kit_video.dart'; // Provides [VideoController] & [Video] etc.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
@@ -107,57 +105,3 @@ class VideoMessage extends StatelessWidget {
   }
 }
 
-class VideoScreen extends StatefulWidget {
-  final String video;
-
-  VideoScreen({required this.video});
-
-  @override
-  @override
-  State<VideoScreen> createState() => VideoScreenState();
-}
-
-class VideoScreenState extends State<VideoScreen> {
-  // Create a [Player] to control playback.
-  late final player = Player();
-
-  // Create a [VideoController] to handle video output from [Player].
-  late final controller = VideoController(player);
-
-  @override
-  void initState() {
-    super.initState();
-    // Play a [Media] or [Playlist].
-    player.open(Media(widget.video));
-  }
-
-  @override
-  void dispose() {
-    player.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        centerTitle: true,
-        title: const Text('Video Message',
-            style: TextStyle(
-              color: primary,
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-              height: 1.5,
-            )),
-      ),
-      body: Center(
-        child: SizedBox(
-          // width: MediaQuery.of(context).size.width,
-          // height: MediaQuery.of(context).size.width * 9.0 / 16.0,
-          // // Use [Video] widget to display video output.
-          child: Video(controller: controller),
-        ),
-      ),
-    );
-  }
-}

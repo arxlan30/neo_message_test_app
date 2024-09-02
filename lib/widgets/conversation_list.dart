@@ -24,11 +24,15 @@ class _ConversationListState extends State<ConversationList> {
         final homeViewModel = context.read(ProviderService.homeScreenProvider);
 
         viewModel.isKeyboardVisible = false;
+        try{
         viewModel.searchTextController.clear();
         viewModel.controllerKeyboard.clear();
         homeViewModel.filteredChatUsers = chatUsers;
         homeViewModel.setState();
-        viewModel.setState();
+        viewModel.setState();}
+        catch(e){
+          print(e);
+        }
         Navigator.push(
           context,
           MaterialPageRoute(

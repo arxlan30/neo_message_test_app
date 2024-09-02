@@ -231,13 +231,16 @@ class _ChatPageState extends State<ChatPage> {
         await OpenFilex.open(localPath);
       }
     } else if (message is types.VideoMessage) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-            builder: (context) => VideoScreen(
-                  video: message.uri,
-                )),
-      );
+
+      await OpenFilex.open(message.uri);
+
+      // Navigator.push(
+      //   context,
+      //   MaterialPageRoute(
+      //       builder: (context) => VideoScreen(
+      //             video: message.uri,
+      //           )),
+      // );
     } else {
       if (message is types.TextMessage) {
         var text = message.text;

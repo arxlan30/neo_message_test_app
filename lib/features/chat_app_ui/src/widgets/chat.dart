@@ -634,6 +634,9 @@ class ChatState extends State<Chat> {
               children: <Widget>[
                 IconButton(
                   onPressed: () {
+                    final viewModel = context.read(ProviderService.keyboardProvider);
+                    viewModel.isKeyboardVisible = false;
+                    viewModel.setState();
                     Navigator.pop(context);
                   },
                   icon: const Icon(
