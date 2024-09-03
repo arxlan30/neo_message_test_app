@@ -20,7 +20,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
       return GestureDetector(
         onTap: (){
-
           keyBoardViewModel.isKeyboardVisible = false;
           keyBoardViewModel.setState();
         },

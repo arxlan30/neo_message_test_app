@@ -69,16 +69,11 @@ class KeyboardViewModel extends BaseViewModel {
   }
 
   void updateSuggestions() {
-    print("ss");
-    print(controllerKeyboard.text);
     final text = controllerKeyboard.text;
     final selection = controllerKeyboard.selection;
     final start = text.lastIndexOf(RegExp(r'\s'), selection.start - 1) + 1;
     final _currentWord = text.substring(start, selection.start);
-
-    print(_hunspell.checkSpelling(text));
     currentWord = _currentWord;
-    print(currentWord);
     suggestions = _hunspell.suggestSpelling(currentWord);
     setState();
   }
@@ -89,7 +84,6 @@ class KeyboardViewModel extends BaseViewModel {
     final start = text.lastIndexOf(RegExp(r'\s'), selection.start - 1) + 1;
     final end = selection.start;
     final newText = text.replaceRange(start, end, suggestion);
-
     controllerKeyboard.text = newText + " ";
     controllerKeyboard.selection =
         TextSelection.collapsed(offset: start + suggestion.length);
