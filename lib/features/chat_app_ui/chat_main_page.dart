@@ -220,18 +220,22 @@ class _ChatPageState extends State<ChatPage> {
         }
       }
       try {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-              builder: (context) => PdfReader(
-                    path: localPath,
-                  )),
-        );
+        if (localPath.endsWith('.pdf')) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (context) => PdfReader(
+                      path: localPath,
+                    )),
+          );
+        }else{
+          await OpenFilex.open(localPath);
+
+        }
       } catch (e) {
         await OpenFilex.open(localPath);
       }
     } else if (message is types.VideoMessage) {
-
       await OpenFilex.open(message.uri);
 
       // Navigator.push(

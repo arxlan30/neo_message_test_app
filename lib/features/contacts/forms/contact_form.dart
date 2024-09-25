@@ -11,6 +11,7 @@ import "package:neo_messaging_app/services/provider_service.dart";
 import "package:neo_messaging_app/services/state_service.dart";
 import "package:neo_messaging_app/utils/validators.dart";
 import "package:neo_messaging_app/widgets/snackbar.dart";
+
 /// The form to add/update a [Contact].
 class ContactForm extends StatefulWidget {
   final Contact? contact;
@@ -83,18 +84,22 @@ class _ContactFormState extends State<ContactForm> {
       _companyController.text = _initialContact!.company;
       _primaryContact = _initialContact!.primaryContact;
 
-      // assigning value to primary and secondary contact
-      if (_primaryContact!.type == ContactInfoType.phone) {
-        _contactController1.text = (_primaryContact?.value as Phone).number;
-      } else {
-        _contactController1.text = (_primaryContact?.value as Email).address;
+      if (_primaryContact != null) {
+        // assigning value to primary and secondary contact
+        if (_primaryContact!.type == ContactInfoType.phone) {
+          _contactController1.text = (_primaryContact?.value as Phone).number;
+        } else {
+          _contactController1.text = (_primaryContact?.value as Email).address;
+        }
       }
       _secondaryContact = _initialContact!.secondaryContact;
-
-      if (_secondaryContact!.type == ContactInfoType.phone) {
-        _contactController2.text = (_secondaryContact?.value as Phone).number;
-      } else {
-        _contactController2.text = (_secondaryContact?.value as Email).address;
+      if (_secondaryContact != null) {
+        if (_secondaryContact!.type == ContactInfoType.phone) {
+          _contactController2.text = (_secondaryContact?.value as Phone).number;
+        } else {
+          _contactController2.text =
+              (_secondaryContact?.value as Email).address;
+        }
       }
       _alternativeContact = _initialContact!.alternativeContact;
       _phones = List.from(_initialContact!.phones);

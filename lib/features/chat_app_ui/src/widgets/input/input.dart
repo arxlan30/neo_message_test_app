@@ -187,15 +187,15 @@ class _InputState extends State<Input> {
     });
 
     final path = await record.stop();
-    Metadata metadata = await MetadataGod.readMetadata(file: path!);
+    // Metadata metadata = await MetadataGod.readMetadata(file: path!);
 
     final voiceMessage = types.AudioMessage(
         author: _user,
-        duration: Duration(milliseconds: metadata.durationMs?.toInt() ?? 0),
+        duration: Duration(milliseconds: _recordDuration ),
         id: '',
         name: '',
         mimeType: "audio/flac",
-        size: metadata.fileSize ?? 0,
+        size: 1000,
         uri: path ?? "");
 
     widget.onVoiceSendPressed(voiceMessage);
