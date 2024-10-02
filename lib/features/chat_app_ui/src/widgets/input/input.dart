@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:metadata_god/metadata_god.dart';
+// import 'package:metadata_god/metadata_god.dart';
 import 'package:neo_messaging_app/features/chat_app_ui/flutter_chat_ui.dart';
 import 'package:neo_messaging_app/features/keyboard/virtual_keyboard_custom_layout_onex.dart';
 import 'package:neo_messaging_app/services/provider_service.dart';
@@ -140,7 +140,7 @@ class _InputState extends State<Input> {
   @override
   void initState() {
     super.initState();
-    MetadataGod.initialize();
+    // MetadataGod.initialize();
 
     _textController =
         widget.options.textEditingController ?? InputTextFieldController();

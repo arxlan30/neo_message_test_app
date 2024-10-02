@@ -1,6 +1,5 @@
 import 'dart:developer';
 
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:neo_messaging_app/features/chat_app_ui/chat_main_page.dart';
@@ -52,7 +51,8 @@ class _ConversationListState extends State<ConversationList> {
                 children: <Widget>[
                   CircleAvatar(
                     backgroundImage:
-                        CachedNetworkImageProvider(widget.chatUsers.image),
+                        ///TODO: Will change it
+                        const AssetImage("assets/person.png"),
                     maxRadius: 25.r,
                   ),
                   SizedBox(

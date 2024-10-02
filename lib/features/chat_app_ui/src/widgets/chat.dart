@@ -629,12 +629,13 @@ class ChatState extends State<Chat> {
         backgroundColor: Colors.white,
         flexibleSpace: SafeArea(
           child: Container(
-            padding: const EdgeInsets.only(right: 16,top: 5),
+            padding: const EdgeInsets.only(right: 16, top: 5),
             child: Row(
               children: <Widget>[
                 IconButton(
                   onPressed: () {
-                    final viewModel = context.read(ProviderService.keyboardProvider);
+                    final viewModel =
+                        context.read(ProviderService.keyboardProvider);
                     viewModel.isKeyboardVisible = false;
                     viewModel.setState();
                     Navigator.pop(context);
@@ -647,9 +648,8 @@ class ChatState extends State<Chat> {
                 const SizedBox(
                   width: 2,
                 ),
-                 CircleAvatar(
-                  backgroundImage: const NetworkImage(
-                      "https://i.pravatar.cc/300?u=e52552f4-835d-4dbe-ba77-b076e659774d"),
+                CircleAvatar(
+                  backgroundImage: const AssetImage("assets/person.png"),
                   maxRadius: 15.r,
                 ),
                 SizedBox(
@@ -657,10 +657,8 @@ class ChatState extends State<Chat> {
                 ),
                 const Text(
                   "Kriss Benwat",
-                  style: TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w600),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                 ),
-
               ],
             ),
           ),

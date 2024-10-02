@@ -56,7 +56,6 @@ dependencies:
   #audio packages
   audioplayers: ^6.0.0
   record: ^5.1.2
-  flutter_audio_capture: ^1.1.7
 
   pdfrx: ^1.0.83
   drift: ^2.19.1+1
@@ -77,6 +76,11 @@ dependencies:
   auto_size_text: ^3.0.0
   metadata_god:
     path: ./metadata_god
+  audioplayers_elinux:
+    git:
+      url: https://github.com/sony/flutter-elinux-plugins.git
+      path: packages/audioplayers
+      ref: main
 
 
 
@@ -106,7 +110,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/messages.json
-    - assets/
+    - assets/person.png
     - assets/icon-arrow.png
     - assets/icon-attachment.png
     - assets/icon-delivered.png
