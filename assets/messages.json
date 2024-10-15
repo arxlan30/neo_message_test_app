@@ -12,8 +12,8 @@
     "size": 10550000,
     "status": "seen",
     "duration": 10,
-    "type": "audio",
-    "uri": "https://file-examples.com/storage/fe45dfa76e66c6232a111c9/2017/11/file_example_MP3_700KB.mp3"
+    "type": "video",
+    "uri": "/home/root/video.mp4"
   },
   {
     "author": {
@@ -28,7 +28,11 @@
     "type": "text"
   },
   {
-
+    "author": {
+      "firstName": "Matthew",
+      "id": "82091008-a484-4a89-ae75-a22bf8d6f3ac",
+      "lastName": "White"
+    },
     "createdAt": 1655648403000,
     "height": 1280,
     "id": "02797655-4d73-402e-a319-50fde79e2bc4",
@@ -36,14 +40,14 @@
     "size": 585000,
     "status": "seen",
     "type": "image",
-    "uri": "https://images.unsplash.com/photo-1539037116277-4db20889f2d4",
+    "uri": "/home/root/image.png",
     "width": 1920
   },
   {
     "author": {
       "firstName": "Janice",
       "id": "e52552f4-835d-4dbe-ba77-b076e659774d",
-      "imageUrl": "https://i.pravatar.cc/300?u=e52552f4-835d-4dbe-ba77-b076e659774d",
+      "uri": "/home/root/image.png",
       "lastName": "King"
     },
     "createdAt": 1655648402000,
@@ -78,7 +82,7 @@
     "size": 10550000,
     "status": "seen",
     "type": "file",
-    "uri": "https://www.esmadrid.com/sites/default/files/documentos/madrid_imprescindible_2016_ing_web_0.pdf"
+    "uri": "/home/root/pdf.pdf"
   },
 
   {

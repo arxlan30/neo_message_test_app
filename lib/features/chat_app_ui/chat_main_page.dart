@@ -43,7 +43,7 @@ class _ChatPageState extends State<ChatPage> {
   @override
   void initState() {
     super.initState();
-    // _loadMessages();
+    _loadMessages();
   }
 
   void _addMessage(types.Message message) {
@@ -118,15 +118,42 @@ class _ChatPageState extends State<ChatPage> {
     );
     // https://file-examples.com/storage/fe45dfa76e66c6232a111c9/2017/11/file_example_MP3_700KB.mp3
     if (result != null && result.files.single.path != null) {
-      final message = types.FileMessage(
-        author: _user,
-        createdAt: DateTime.now().millisecondsSinceEpoch,
-        id: const Uuid().v4(),
-        mimeType: lookupMimeType(result.files.single.path!),
-        name: result.files.single.name,
-        size: result.files.single.size,
-        uri: result.files.single.path!,
-      );
+      final mimeType = lookupMimeType(result.files.single.path!);
+      var message;
+      if (mimeType != null) {
+        if (mimeType.startsWith('image/')) {
+          message = types.ImageMessage(
+            author: _user,
+            createdAt: DateTime.now().millisecondsSinceEpoch,
+            id: const Uuid().v4(),
+            name: result.files.single.name,
+            size: result.files.single.size,
+            type: MessageType.image,
+            uri: result.files.single.path!,
+          );
+        } else if (mimeType.startsWith('video/')) {
+          message = types.VideoMessage(
+              author: _user,
+              createdAt: DateTime.now().millisecondsSinceEpoch,
+              id: const Uuid().v4(),
+              name: result.files.single.name,
+              size: result.files.single.size,
+              uri: result.files.single.path!,
+              type: MessageType.video);
+        } else {
+          message = types.FileMessage(
+            author: _user,
+            createdAt: DateTime.now().millisecondsSinceEpoch,
+            id: const Uuid().v4(),
+            mimeType: lookupMimeType(result.files.single.path!),
+            name: result.files.single.name,
+            size: result.files.single.size,
+            uri: result.files.single.path!,
+          );
+        }
+      } else {
+        print('Could not detect file type.');
+      }
 
       _addMessage(message);
     }
@@ -228,23 +255,22 @@ class _ChatPageState extends State<ChatPage> {
                       path: localPath,
                     )),
           );
-        }else{
+        } else {
           await OpenFilex.open(localPath);
-
         }
       } catch (e) {
         await OpenFilex.open(localPath);
       }
     } else if (message is types.VideoMessage) {
-      await OpenFilex.open(message.uri);
+      // await OpenFilex.open(message.uri);
 
-      // Navigator.push(
-      //   context,
-      //   MaterialPageRoute(
-      //       builder: (context) => VideoScreen(
-      //             video: message.uri,
-      //           )),
-      // );
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (context) => VideoScreen(
+                  video: message.uri,
+                )),
+      );
     } else {
       if (message is types.TextMessage) {
         var text = message.text;
@@ -313,8 +339,10 @@ class _ChatPageState extends State<ChatPage> {
 
   void _loadMessages() async {
     final response = await rootBundle.loadString('assets/messages.json');
+
+    print(response);
     final messages = (jsonDecode(response) as List)
-        .map((e) => types.Message.fromJson(e as Map<String, dynamic>))
+        .map((e) => types.Message.fromJson(e ))
         .toList();
 
     setState(() {
