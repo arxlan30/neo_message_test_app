@@ -43,11 +43,10 @@ class _ChatPageState extends State<ChatPage> {
   @override
   void initState() {
     super.initState();
-    _loadMessages();
+    // _loadMessages();
   }
 
   void _addMessage(types.Message message) {
-    print(_messages.length);
     setState(() {
       _messages.insert(0, message);
     });
