@@ -105,6 +105,9 @@ class ChatScreen extends ConsumerWidget {
                                     BorderSide(color: Colors.grey.shade100)),
                           ),
                           controller: viewModel.searchTextController,
+                          onChanged: (e){
+                             homeViewModel.filterSearchResults(e);
+                          },
                           onTap: () {
                             viewModel.isKeyboardVisible = true;
                             viewModel.controllerKeyboard =

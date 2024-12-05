@@ -477,7 +477,7 @@ packages:
     source: hosted
     version: "3.4.1"
   flutter_chat_types:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: flutter_chat_types
       sha256: e285b588f6d19d907feb1f6d912deaf22e223656769c34093b64e1c59b094fb9
@@ -799,7 +799,7 @@ packages:
     source: hosted
     version: "7.0.7296"
   meta:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: meta
       sha256: bdb68674043280c3428e9ec998512fb681678676b3c54e773629ffe74419f8c7
@@ -1398,10 +1398,10 @@ packages:
     dependency: transitive
     description:
       name: video_player_android
-      sha256: "4f58479f658e574d9d941bfd4adcba5ae96b0e9a32056e2f0123a77421e5db24"
+      sha256: "391e092ba4abe2f93b3e625bd6b6a6ec7d7414279462c1c0ee42b5ab8d0a0898"
       url: "https://pub.dev"
     source: hosted
-    version: "2.7.10"
+    version: "2.7.16"
   video_player_avfoundation:
     dependency: transitive
     description:
@@ -1415,7 +1415,7 @@ packages:
     description:
       path: "packages/video_player"
       ref: main
-      resolved-ref: "3f6a04967228fe21e6482c3b87802ed13176f83e"
+      resolved-ref: bb852af456aab83920ab36b45c99e48feb0a4947
       url: "https://github.com/sony/flutter-elinux-plugins.git"
     source: git
     version: "0.9.9"
@@ -1431,10 +1431,10 @@ packages:
     dependency: transitive
     description:
       name: video_player_web
-      sha256: "6dcdd298136523eaf7dfc31abaf0dfba9aa8a8dbc96670e87e9d42b6f2caf774"
+      sha256: "881b375a934d8ebf868c7fb1423b2bfaa393a0a265fa3f733079a86536064a10"
       url: "https://pub.dev"
     source: hosted
-    version: "2.3.2"
+    version: "2.3.3"
   visibility_detector:
     dependency: "direct main"
     description:

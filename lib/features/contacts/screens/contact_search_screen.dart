@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:neo_messaging_app/features/contacts/screens/contact_detail_screen.dart';
 import 'package:neo_messaging_app/features/contacts/widgets/contact_profile_picture.dart';
-import 'package:neo_messaging_app/features/keyboard/virtual_keyboard_custom_layout_onex.dart';
+// import 'package:neo_messaging_app/features/keyboard/virtual_keyboard_custom_layout_onex.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
 import '../../../models/contact_model/contact_history.dart';
 import '../../../models/contact_model/database/contact_database.dart';
@@ -89,27 +89,27 @@ class _ContactSearchScreenState extends State<ContactSearchScreen> {
                   },
                 ),
               ),
-              if (viewModel.isKeyboardVisible)
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: SizedBox(
-                    height: 182,
-                    child: KeyboardAux(
-                      languageChangeCallback: () {
-                        viewModel.showSelectionDialog();
-                      },
-                      focus: _searchFocusNode,
-                      onKeyPressFunction: () {
-                        setState(() {
-                          _searchQuery = _searchController.text;
-                        });
-                      },
-                      controller: viewModel.controllerKeyboard,
-                      typeLayout: viewModel.typeLayout,
-                      keyboardLanguage: viewModel.userLanguage,
-                    ),
-                  ),
-                ),
+              // if (viewModel.isKeyboardVisible)
+              //   Align(
+              //     alignment: Alignment.bottomCenter,
+              //     child: SizedBox(
+              //       height: 182,
+              //       child: KeyboardAux(
+              //         languageChangeCallback: () {
+              //           viewModel.showSelectionDialog();
+              //         },
+              //         focus: _searchFocusNode,
+              //         onKeyPressFunction: () {
+              //           setState(() {
+              //             _searchQuery = _searchController.text;
+              //           });
+              //         },
+              //         controller: viewModel.controllerKeyboard,
+              //         typeLayout: viewModel.typeLayout,
+              //         keyboardLanguage: viewModel.userLanguage,
+              //       ),
+              //     ),
+              //   ),
             ],
           ),
           bottomNavigationBar: viewModel.isKeyboardVisible

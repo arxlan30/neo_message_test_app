@@ -2,7 +2,7 @@ import "package:drift/drift.dart" as drift;
 import "package:flutter/material.dart";
 import "package:flutter_riverpod/flutter_riverpod.dart";
 import "package:neo_messaging_app/features/contacts/utils/contact_utils.dart";
-import "package:neo_messaging_app/features/keyboard/virtual_keyboard_custom_layout_onex.dart";
+// import "package:neo_messaging_app/features/keyboard/virtual_keyboard_custom_layout_onex.dart";
 import "package:neo_messaging_app/models/contact_model/database/contact_database.dart";
 import "package:neo_messaging_app/models/contact_model/database/contact_email.dart";
 import "package:neo_messaging_app/models/contact_model/database/contact_info.dart";
@@ -177,7 +177,6 @@ class _ContactFormState extends State<ContactForm> {
                           // First name field.
                           TextFormField(
                             controller: _firstNameController,
-                            keyboardType: TextInputType.none,
                             focusNode: focusNode1,
                             onTap: () {
                               focus = focusNode1;
@@ -293,56 +292,56 @@ class _ContactFormState extends State<ContactForm> {
                     ),
                   ),
                 ),
-                if (viewModel.isKeyboardVisible)
-                  Align(
-                    alignment: Alignment.bottomCenter,
-                    child: SizedBox(
-                      height: 182,
-                      child: KeyboardAux(
-                        languageChangeCallback: () {
-                          viewModel.showSelectionDialog();
-                        },
-                        onKeyPressFunction: () {
-                          if (_primaryContact?.type != null) {
-                            if (_primaryContact?.type ==
-                                ContactInfoType.phone) {
-                              _primaryContact = ContactInfo(
-                                  type: ContactInfoType.phone,
-                                  value: Phone(
-                                      number: _contactController1.text,
-                                      countryCode: 1));
-                            } else {
-                              _primaryContact = ContactInfo(
-                                type: ContactInfoType.email,
-                                value: Email(address: _contactController1.text),
-                              );
-                            }
-                            setState(() {});
-                          }
-                          if (_secondaryContact != null) {
-                            if (_secondaryContact?.type ==
-                                ContactInfoType.phone) {
-                              _secondaryContact = ContactInfo(
-                                  type: ContactInfoType.phone,
-                                  value: Phone(
-                                      number: _contactController2.text,
-                                      countryCode: 1));
-                            } else {
-                              _secondaryContact = ContactInfo(
-                                type: ContactInfoType.email,
-                                value: Email(address: _contactController2.text),
-                              );
-                            }
-                            setState(() {});
-                          }
-                        },
-                        focus: focus,
-                        controller: viewModel.controllerKeyboard,
-                        typeLayout: viewModel.typeLayout,
-                        keyboardLanguage: viewModel.userLanguage,
-                      ),
-                    ),
-                  ),
+                // if (viewModel.isKeyboardVisible)
+                //   Align(
+                //     alignment: Alignment.bottomCenter,
+                //     child: SizedBox(
+                //       height: 182,
+                //       child: KeyboardAux(
+                //         languageChangeCallback: () {
+                //           viewModel.showSelectionDialog();
+                //         },
+                //         onKeyPressFunction: () {
+                //           if (_primaryContact?.type != null) {
+                //             if (_primaryContact?.type ==
+                //                 ContactInfoType.phone) {
+                //               _primaryContact = ContactInfo(
+                //                   type: ContactInfoType.phone,
+                //                   value: Phone(
+                //                       number: _contactController1.text,
+                //                       countryCode: 1));
+                //             } else {
+                //               _primaryContact = ContactInfo(
+                //                 type: ContactInfoType.email,
+                //                 value: Email(address: _contactController1.text),
+                //               );
+                //             }
+                //             setState(() {});
+                //           }
+                //           if (_secondaryContact != null) {
+                //             if (_secondaryContact?.type ==
+                //                 ContactInfoType.phone) {
+                //               _secondaryContact = ContactInfo(
+                //                   type: ContactInfoType.phone,
+                //                   value: Phone(
+                //                       number: _contactController2.text,
+                //                       countryCode: 1));
+                //             } else {
+                //               _secondaryContact = ContactInfo(
+                //                 type: ContactInfoType.email,
+                //                 value: Email(address: _contactController2.text),
+                //               );
+                //             }
+                //             setState(() {});
+                //           }
+                //         },
+                //         focus: focus,
+                //         controller: viewModel.controllerKeyboard,
+                //         typeLayout: viewModel.typeLayout,
+                //         keyboardLanguage: viewModel.userLanguage,
+                //       ),
+                //     ),
+                //   ),
               ],
             )),
       );
@@ -450,7 +449,6 @@ class _ContactFormState extends State<ContactForm> {
       return Expanded(
         child: TextFormField(
           decoration: const InputDecoration(labelText: 'Phone'),
-          keyboardType: TextInputType.none,
           focusNode: focusNode,
           controller: controller,
           onTap: () {
@@ -466,7 +464,6 @@ class _ContactFormState extends State<ContactForm> {
       return Expanded(
         child: TextFormField(
           decoration: const InputDecoration(labelText: 'Email'),
-          keyboardType: TextInputType.none,
           focusNode: focusNode,
           controller: controller,
           onTap: () {

@@ -13,7 +13,7 @@
     "status": "seen",
     "duration": 10,
     "type": "video",
-    "uri": "/home/root/video.mp4"
+    "uri": "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
   },
   {
     "author": {
@@ -40,14 +40,14 @@
     "size": 585000,
     "status": "seen",
     "type": "image",
-    "uri": "/home/root/image.png",
+    "uri": "https://i.pravatar.cc/300?u=e52552f4-835d-4dbe-ba77-b076e659774d",
     "width": 1920
   },
   {
     "author": {
       "firstName": "Janice",
       "id": "e52552f4-835d-4dbe-ba77-b076e659774d",
-      "uri": "/home/root/image.png",
+      "uri": "https://i.pravatar.cc/300?u=e52552f4-835d-4dbe-ba77-b076e659774d",
       "lastName": "King"
     },
     "createdAt": 1655648402000,
@@ -82,7 +82,7 @@
     "size": 10550000,
     "status": "seen",
     "type": "file",
-    "uri": "/home/root/pdf.pdf"
+    "uri": "https://i.pravatar.cc/300?u=e52552f4-835d-4dbe-ba77-b076e659774d"
   },
 
   {

@@ -126,7 +126,8 @@ class _VideoScreenState extends State<VideoScreen> {
   @override
   void initState() {
     super.initState();
-    _controller = VideoPlayerController.file(File(widget.video))
+    WidgetsFlutterBinding.ensureInitialized();  // Add this line
+    _controller = VideoPlayerController.networkUrl(Uri(path: widget.video))
       ..initialize().then((_) {
         setState(() {});
       });

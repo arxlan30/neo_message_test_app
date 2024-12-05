@@ -6,11 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 // import 'package:metadata_god/metadata_god.dart';
 import 'package:neo_messaging_app/features/chat_app_ui/flutter_chat_ui.dart';
-import 'package:neo_messaging_app/features/keyboard/virtual_keyboard_custom_layout_onex.dart';
+
+// import 'package:neo_messaging_app/features/keyboard/virtual_keyboard_custom_layout_onex.dart';
 import 'package:neo_messaging_app/services/provider_service.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
+import 'package:neo_messaging_app/test.dart';
 import 'package:neo_messaging_app/view_models/keyboard_viewmodel.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
@@ -54,62 +57,155 @@ class Input extends StatefulWidget {
 }
 
 /// [Input] widget state.
-class _InputState extends State<Input> {
+class _InputState extends State<Input> with AudioRecorderMixin {
   Timer? _timer;
   int _recordDuration = 0;
   bool _isRecording = false;
-  final record = AudioRecorder();
-  String audioExtension = '.flac';
+  String audioExtension = '.wav';
 
-  void _startRecording() async {
-    final viewModel = context.read(ProviderService.keyboardProvider);
-    viewModel.isKeyboardVisible = false;
-    viewModel.setState();
-    setState(() {
-      _isRecording = true;
-      _recordDuration = 0;
-    });
-    String audioRecordId = DateTime.now().millisecondsSinceEpoch.toString();
+  late final AudioRecorder record;
+  StreamSubscription<RecordState>? _recordSub;
+  RecordState _recordState = RecordState.stop;
+  StreamSubscription<Amplitude>? _amplitudeSub;
+  Amplitude? _amplitude;
 
-    String dir = (await getApplicationDocumentsDirectory()).path;
-    // String dir = (await getTemporaryDirectory()).path;
-    final String filePath = '$dir/$audioRecordId$audioExtension';
-    print(filePath);
-    final dev =await  record.listInputDevices();
-    print(dev);
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      setState(() {
-        _recordDuration++;
-      });
+  @override
+  void initState() {
+    _textController =
+        widget.options.textEditingController ?? InputTextFieldController();
+    _handleSendButtonVisibilityModeChange();
+    record = AudioRecorder();
+
+    _recordSub = record.onStateChanged().listen((recordState) {
+      _updateRecordState(recordState);
     });
-    //
-    await record.start(
-      const RecordConfig(),
-      path: filePath,
-    );
+    _amplitudeSub = record
+        .onAmplitudeChanged(const Duration(milliseconds: 300))
+        .listen((amp) {
+      setState(() => _amplitude = amp);
+    });
+
+    super.initState();
   }
 
-  void _stopRecording() async {    print("wwwww");
+  void _updateRecordState(RecordState recordState) {
+    setState(() => _recordState = recordState);
 
+    switch (recordState) {
+      case RecordState.pause:
+        _timer?.cancel();
+        break;
+      case RecordState.record:
+        _startTimer();
+        break;
+      case RecordState.stop:
+        _timer?.cancel();
+        break;
+    }
+  }
 
-  if (_timer != null) {
+  Future<void> _start() async {
+    try {
+      setState(() {
+        _isRecording = true;
+        _recordDuration = 0;
+      });
+      if (await record.hasPermission()) {
+        const encoder = AudioEncoder.aacLc;
+
+        if (!await _isEncoderSupported(encoder)) {
+          return;
+        }
+
+        final devs = await record.listInputDevices();
+        debugPrint(devs.toString());
+
+        const config = RecordConfig(encoder: encoder, numChannels: 1);
+
+        // Record to file
+        await recordFile(record, config);
+
+        // Record to stream
+        // await recordStream(_audioRecorder, config);
+
+        _recordDuration = 0;
+        _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+          setState(() {
+            _recordDuration++;
+          });
+        });
+      }
+    } catch (e) {
+      if (kDebugMode) {
+        print(e);
+      }
+    }
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
+
+    _timer = Timer.periodic(const Duration(seconds: 1), (Timer t) {
+      setState(() => _recordDuration++);
+    });
+  }
+
+  Future<bool> _isEncoderSupported(AudioEncoder encoder) async {
+    final isSupported = await record.isEncoderSupported(
+      encoder,
+    );
+
+    if (!isSupported) {
+      debugPrint('${encoder.name} is not supported on this platform.');
+      debugPrint('Supported encoders are:');
+
+      for (final e in AudioEncoder.values) {
+        if (await record.isEncoderSupported(e)) {
+          debugPrint('- ${e.name}');
+        }
+      }
+    }
+
+    return isSupported;
+  }
+
+  // void _startRecording() async {
+  //   final viewModel = context.read(ProviderService.keyboardProvider);
+  //   viewModel.isKeyboardVisible = false;
+  //   viewModel.setState();
+  //   setState(() {
+  //     _isRecording = true;
+  //     _recordDuration = 0;
+  //   });
+  //   String audioRecordId = DateTime.now().millisecondsSinceEpoch.toString();
+  //
+  //   String dir = (await getApplicationDocumentsDirectory()).path;
+  //   // String dir = (await getTemporaryDirectory()).path;
+  //   final String filePath = '$dir/$audioRecordId$audioExtension';
+  //   print(filePath);
+  //   final dev =await  record.listInputDevices();
+  //   print(dev);
+  //   _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+  //     setState(() {
+  //       _recordDuration++;
+  //     });
+  //   });
+  //   //
+  //   await record.start(
+  //     const RecordConfig(),
+  //     path: filePath,
+  //   );
+  // }
+
+  void _stopRecording() async {
+    if (_timer != null) {
       _timer!.cancel();
     }
 
     setState(() {
       _isRecording = false;
     });
-    final path = await record.stop();
-    // print("path");
-    // print(path);
-    // final filesize = File(path!).length();
-    //
-    //
-    // print(path);
-    // print(metadata.fileSize);
-    // print(metadata.durationMs);
-    // print(metadata.genre);
-    // print(metadata.title);
+    await record.stop();
   }
 
   late final _inputFocusNode = FocusNode(
@@ -136,16 +232,6 @@ class _InputState extends State<Input> {
 
   bool _sendButtonVisible = false;
   late TextEditingController _textController;
-
-  @override
-  void initState() {
-    super.initState();
-    // MetadataGod.initialize();
-
-    _textController =
-        widget.options.textEditingController ?? InputTextFieldController();
-    _handleSendButtonVisibilityModeChange();
-  }
 
   void _handleSendButtonVisibilityModeChange() {
     _textController.removeListener(_handleTextControllerChange);
@@ -179,7 +265,7 @@ class _InputState extends State<Input> {
     }
 
     /// for the time being
-    final _user = const types.User(
+    const user = types.User(
       id: '82091008-a484-4a89-ae75-a22bf8d6f3ac',
     );
     setState(() {
@@ -187,14 +273,13 @@ class _InputState extends State<Input> {
     });
 
     final path = await record.stop();
-    // Metadata metadata = await MetadataGod.readMetadata(file: path!);
 
     final voiceMessage = types.AudioMessage(
-        author: _user,
-        duration: Duration(milliseconds: _recordDuration ),
+        author: user,
+        duration: Duration(milliseconds: _recordDuration),
         id: '',
         name: '',
-        mimeType: "audio/flac",
+        mimeType: "audio/m4a",
         size: 1000,
         uri: path ?? "");
 
@@ -374,7 +459,7 @@ class _InputState extends State<Input> {
                           : Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: IconButton(
-                                onPressed: _startRecording,
+                                onPressed: _start,
                                 icon: const Icon(
                                   Icons.mic,
                                   size: 28,
@@ -386,22 +471,24 @@ class _InputState extends State<Input> {
                   ],
                 ),
               ),
-              if (viewModel.isKeyboardVisible)
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: SizedBox(
-                    height: 182,
-                    child: KeyboardAux(
-                      languageChangeCallback: () {
-                        viewModel.showSelectionDialog();
-                      },
-                      focus: _inputFocusNode,
-                      controller: viewModel.controllerKeyboard,
-                      typeLayout: viewModel.typeLayout,
-                      keyboardLanguage: viewModel.userLanguage,
-                    ),
-                  ),
-                ),
+
+              /// TODO:
+              // if (viewModel.isKeyboardVisible)
+              //   Align(
+              //     alignment: Alignment.bottomCenter,
+              //     child: SizedBox(
+              //       height: 182,
+              //       child: KeyboardAux(
+              //         languageChangeCallback: () {
+              //           viewModel.showSelectionDialog();
+              //         },
+              //         focus: _inputFocusNode,
+              //         controller: viewModel.controllerKeyboard,
+              //         typeLayout: viewModel.typeLayout,
+              //         keyboardLanguage: viewModel.userLanguage,
+              //       ),
+              //     ),
+              //   ),
             ],
           ),
         ),

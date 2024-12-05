@@ -25,23 +25,25 @@ class _HomeScreenState extends State<HomeScreen> {
         },
         child: Scaffold(
             body: viewModel.screens[viewModel.selectedIndex],
-            bottomNavigationBar: keyBoardViewModel.isKeyboardVisible
-                ? SizedBox(
-                  height: 182,
-                  child: KeyboardAux(
-                    languageChangeCallback: () {
-                      keyBoardViewModel.showSelectionDialog();
-                    },
-                    onKeyPressFunction: (){
-                      viewModel.filterSearchResults(keyBoardViewModel.searchTextController.text);
-                    },
-                    focus: keyBoardViewModel.searchFocusNode,
-                    controller: keyBoardViewModel.controllerKeyboard,
-                    typeLayout: keyBoardViewModel.typeLayout,
-                    keyboardLanguage: keyBoardViewModel.userLanguage,
-                  ),
-                )
-                : BottomNavigationBar(
+            bottomNavigationBar:
+            // keyBoardViewModel.isKeyboardVisible
+            //     ? SizedBox(
+            //       height: 182,
+            //       child: KeyboardAux(
+            //         languageChangeCallback: () {
+            //           keyBoardViewModel.showSelectionDialog();
+            //         },
+            //         onKeyPressFunction: (){
+            //           viewModel.filterSearchResults(keyBoardViewModel.searchTextController.text);
+            //         },
+            //         focus: keyBoardViewModel.searchFocusNode,
+            //         controller: keyBoardViewModel.controllerKeyboard,
+            //         typeLayout: keyBoardViewModel.typeLayout,
+            //         keyboardLanguage: keyBoardViewModel.userLanguage,
+            //       ),
+            //     )
+            //     :
+            BottomNavigationBar(
                     onTap: viewModel.onItemTapped,
                     selectedItemColor: Colors.red,
                     currentIndex: viewModel.selectedIndex,
