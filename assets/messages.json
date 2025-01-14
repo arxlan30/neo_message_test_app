@@ -13,7 +13,25 @@
     "status": "seen",
     "duration": 10,
     "type": "video",
-    "uri": "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+    "uri": "/sdcard/Download/video1.mp4"
+  },
+
+
+  {
+    "author": {
+      "firstName": "Matthew",
+      "id": "82091008-a484-4a89-ae75-a22bf8d6f3ac",
+      "lastName": "White"
+    },
+    "createdAt": 1655648403000,
+    "id": "6a1a4351-cf05-4d0c-9d0f-47ed371b6112",
+    "mimeType": "audio/mpeg",
+    "name": "audio message",
+    "size": 10550000,
+    "status": "seen",
+    "duration": 10,
+    "type": "audio",
+    "uri": "/sdcard/Download/audio1.mp3"
   },
   {
     "author": {
@@ -40,7 +58,7 @@
     "size": 585000,
     "status": "seen",
     "type": "image",
-    "uri": "https://i.pravatar.cc/300?u=e52552f4-835d-4dbe-ba77-b076e659774d",
+    "uri": "/sdcard/Download/person2.jpeg",
     "width": 1920
   },
   {
@@ -82,7 +100,7 @@
     "size": 10550000,
     "status": "seen",
     "type": "file",
-    "uri": "https://i.pravatar.cc/300?u=e52552f4-835d-4dbe-ba77-b076e659774d"
+    "uri": "/sdcard/Download/pdf.pdf"
   },
 
   {

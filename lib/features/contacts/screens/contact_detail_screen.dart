@@ -173,12 +173,12 @@ class ContactDetailScreen extends StatelessWidget {
                       IconButton(
                         icon: const Icon(Icons.message),
                         onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const ChatPage(),
-                            ),
-                          );
+                          // Navigator.push(
+                          //   context,
+                          //   MaterialPageRoute(
+                          //     builder: (context) => const ChatPage(),
+                          //   ),
+                          // );
                         },
                       ),
                       IconButton(

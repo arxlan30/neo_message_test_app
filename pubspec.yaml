@@ -56,7 +56,7 @@ dependencies:
   #audio packages
   audioplayers: ^6.0.0
   record: ^5.1.2
-
+  permission_handler: ^11.1.0
   pdfrx: ^1.0.83
   drift: ^2.19.1+1
   drift_flutter: ^0.1.0
@@ -117,6 +117,7 @@ flutter:
   assets:
     - assets/messages.json
     - assets/person.png
+    - assets/
     - assets/icon-arrow.png
     - assets/icon-attachment.png
     - assets/icon-delivered.png

@@ -44,17 +44,16 @@ class ChatScreen extends ConsumerWidget {
                                   viewModel.searchTextController.clear();
                                   viewModel.controllerKeyboard.clear();
                                   viewModel.setState();
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => const ChatPage(),
-                                    ),
-                                  );
+                                  // Navigator.push(
+                                  //   context,
+                                  //   MaterialPageRoute(
+                                  //     builder: (context) => const ChatPage(chatUsers: ,),
+                                  //   ),
+                                  // );
                                 },
                                 child: Container(
                                   padding: const EdgeInsets.only(
-                                      left: 8, right: 8, top: 2, bottom: 2),
-                                  height: 26.h,
+                                      left: 8, right: 10, top: 5, bottom: 5),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(30),
                                     color: Colors.pink[50],

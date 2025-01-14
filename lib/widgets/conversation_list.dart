@@ -37,7 +37,9 @@ class _ConversationListState extends State<ConversationList> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => const ChatPage(),
+            builder: (context) => ChatPage(
+              chatUsers: widget.chatUsers,
+            ),
           ),
         );
       },
@@ -51,8 +53,11 @@ class _ConversationListState extends State<ConversationList> {
                 children: <Widget>[
                   CircleAvatar(
                     backgroundImage:
+
                         ///TODO: Will change it
-                        const AssetImage("assets/person.png"),
+                        AssetImage(
+                      widget.chatUsers.image,
+                    ),
                     maxRadius: 25.r,
                   ),
                   SizedBox(

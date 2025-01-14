@@ -310,7 +310,6 @@ class _RecorderState extends State<Recorder> with AudioRecorderMixin {
 
   Future<void> _stop() async {
     final path = await _audioRecorder.stop();
-print(path);
     if (path != null) {
       widget.onStop(path);
 

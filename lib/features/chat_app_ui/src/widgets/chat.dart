@@ -9,6 +9,7 @@ import 'package:neo_messaging_app/services/state_service.dart';
 import 'package:photo_view/photo_view.dart' show PhotoViewComputedScale;
 import 'package:scroll_to_index/scroll_to_index.dart';
 import '../../../../models/chat_models/bubble_rtl_alignment.dart';
+import '../../../../models/chat_models/chat_user.dart';
 import '../../../../models/chat_models/date_header.dart';
 import '../../../../models/chat_models/emoji_enlargement_behavior.dart';
 import '../../../../models/chat_models/message_spacer.dart';
@@ -104,6 +105,7 @@ class Chat extends StatefulWidget {
     this.userAgent,
     this.useTopSafeAreaInset,
     this.videoMessageBuilder,
+    required this.chatUsers,
     this.slidableMessageBuilder,
     this.isLeftStatus = false,
     this.messageWidthRatio = 0.72,
@@ -112,6 +114,7 @@ class Chat extends StatefulWidget {
   /// See [Message.audioMessageBuilder].
   final Widget Function(types.AudioMessage, {required int messageWidth})?
       audioMessageBuilder;
+  final ChatUsers chatUsers;
 
   /// See [Message.avatarBuilder].
   final Widget Function(types.User author)? avatarBuilder;
@@ -649,14 +652,14 @@ class ChatState extends State<Chat> {
                   width: 2,
                 ),
                 CircleAvatar(
-                  backgroundImage: const AssetImage("assets/person.png"),
+                  backgroundImage: AssetImage(widget.chatUsers.image),
                   maxRadius: 15.r,
                 ),
                 SizedBox(
                   width: 12.w,
                 ),
-                const Text(
-                  "Kriss Benwat",
+                Text(
+                  widget.chatUsers.name,
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                 ),
               ],

@@ -11,6 +11,7 @@ import 'package:mime/mime.dart';
 import 'package:neo_messaging_app/features/chat_app_ui/src/widgets/chat.dart';
 import 'package:neo_messaging_app/features/chat_app_ui/src/widgets/message/pdf_reader.dart';
 import 'package:neo_messaging_app/features/chat_app_ui/src/widgets/message/video_message.dart';
+import 'package:neo_messaging_app/models/chat_models/chat_user.dart';
 import 'package:neo_messaging_app/services/provider_service.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
 import 'package:open_filex/open_filex.dart';
@@ -19,7 +20,9 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:uuid/uuid.dart';
 
 class ChatPage extends StatefulWidget {
-  const ChatPage({super.key});
+  final ChatUsers chatUsers;
+
+  ChatPage({super.key, required this.chatUsers});
 
   @override
   State<ChatPage> createState() => _ChatPageState();
@@ -43,7 +46,7 @@ class _ChatPageState extends State<ChatPage> {
   @override
   void initState() {
     super.initState();
-    // _loadMessages();
+    _loadMessages();
   }
 
   void _addMessage(types.Message message) {
@@ -313,12 +316,11 @@ class _ChatPageState extends State<ChatPage> {
 
   void _handleSendPressed(types.PartialText message) {
     final textMessage = types.TextMessage(
-      author: _user2,
+      author: _user,
       createdAt: DateTime.now().millisecondsSinceEpoch,
       id: const Uuid().v4(),
       text: message.text,
     );
-
     _addMessage(textMessage);
   }
 
@@ -339,12 +341,12 @@ class _ChatPageState extends State<ChatPage> {
   void _loadMessages() async {
     final response = await rootBundle.loadString('assets/messages.json');
 
-    print(response);
     final messages = (jsonDecode(response) as List)
-        .map((e) => types.Message.fromJson(e ))
+        .map((e) => types.Message.fromJson(e))
         .toList();
-
+    messages.shuffle();
     setState(() {
+      _messages.clear();
       _messages = messages;
     });
   }
@@ -359,6 +361,7 @@ class _ChatPageState extends State<ChatPage> {
           },
           child: Chat(
             messages: _messages,
+            chatUsers: widget.chatUsers,
             onVoiceSendPressed: _handleVoiceSendPressed,
             onAttachmentPressed: _handleAttachmentPressed,
             onMessageTap: _handleMessageTap,

@@ -9,6 +9,7 @@ class PdfReader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print(path);
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
@@ -20,8 +21,8 @@ class PdfReader extends StatelessWidget {
               height: 1.5,
             )),
       ),
-      body: PdfViewer.file(
-        path,
+      body: PdfViewer.asset(
+        "assets/pdf.pdf",
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import 'features/home_screen/home.dart';
 
@@ -134,12 +135,49 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
+  String _permissionStatus = "Unknown";
+
+  @override
+  void initState() {
+    _requestStoragePermissions();
+    super.initState();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return const Scaffold(
       body: HomeScreen(),
 
       // ChatPage(),
     );
+  }
+
+  Future<void> _requestStoragePermissions() async {
+    // Request all three permissions
+    var photosStatus = await Permission.photos.request();
+    var audioStatus = await Permission.audio.request();
+    var videosStatus = await Permission.videos.request();
+
+    // Combine the statuses into a list for easier processing
+    final statuses = [photosStatus, audioStatus, videosStatus];
+    // Determine the overall status
+    if (statuses.every((status) => status.isGranted)) {
+      setState(() {
+        _permissionStatus = "All Permissions Granted";
+      });
+    } else if (statuses.any((status) => status.isPermanentlyDenied)) {
+      setState(() {
+        _permissionStatus = "One or More Permissions Permanently Denied";
+      });
+      openAppSettings(); // Redirect the user to app settings
+    } else if (statuses.any((status) => status.isDenied)) {
+      setState(() {
+        _permissionStatus = "One or More Permissions Denied";
+      });
+    } else {
+      setState(() {
+        _permissionStatus = "Unknown Status";
+      });
+    }
   }
 }
