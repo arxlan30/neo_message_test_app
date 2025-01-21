@@ -1,4 +1,3 @@
-import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
@@ -53,38 +52,38 @@ class SuggestionsBar extends ConsumerWidget {
   _buildSuggestion(String suggestion, BuildContext context) {
     final theme =context.read(ProviderService.keyboardThemeProvider).currentTheme;
 
-    return SizedBox(
-      height: double.infinity,
-      width: MediaQuery.of(context).size.width / 3,
-      child: TextButton(
-        style: theme.textButtonStyle.copyWith(
-          shape: WidgetStateProperty.resolveWith<RoundedRectangleBorder?>(
-                (Set<WidgetState> states) {
-              return RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(0),
-              );
-            },
-          ),
-          backgroundColor: WidgetStateProperty.resolveWith<Color?>(
-                (Set<WidgetState> states) {
-              if (suggestion == currentWord && currentWord != '') {
-                return theme
-                    .highlightColor; // Color when the suggestion is the current word
-              }
-              return theme.buttonBackgroundColor
-                  .withOpacity(0); // Default color
-            },
-          ),
-        ),
-        onPressed:
-        suggestion == '' ? null : () => onSuggestionSelected(suggestion),
-        child: AutoSizeText(
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          suggestion,
-          style: TextStyle(color: theme.buttonForegroundColor),
-        ),
-      ),
-    );
+    // return SizedBox(
+    //   height: double.infinity,
+    //   width: MediaQuery.of(context).size.width / 3,
+    //   child: TextButton(
+    //     style: theme.textButtonStyle.copyWith(
+    //       shape: WidgetStateProperty.resolveWith<RoundedRectangleBorder?>(
+    //             (Set<WidgetState> states) {
+    //           return RoundedRectangleBorder(
+    //             borderRadius: BorderRadius.circular(0),
+    //           );
+    //         },
+    //       ),
+    //       backgroundColor: WidgetStateProperty.resolveWith<Color?>(
+    //             (Set<WidgetState> states) {
+    //           if (suggestion == currentWord && currentWord != '') {
+    //             return theme
+    //                 .highlightColor; // Color when the suggestion is the current word
+    //           }
+    //           return theme.buttonBackgroundColor
+    //               .withOpacity(0); // Default color
+    //         },
+    //       ),
+    //     ),
+    //     onPressed:
+    //     suggestion == '' ? null : () => onSuggestionSelected(suggestion),
+    //     child: AutoSizeText(
+    //       maxLines: 1,
+    //       overflow: TextOverflow.ellipsis,
+    //       suggestion,
+    //       style: TextStyle(color: theme.buttonForegroundColor),
+    //     ),
+    //   ),
+    // );
   }
 }

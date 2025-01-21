@@ -4,7 +4,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:neo_messaging_app/architecture/app_parent_widget.dart';
 import 'package:neo_messaging_app/services/provider_service.dart';
 import 'package:neo_messaging_app/widgets/conversation_list.dart';
-import '../chat_app_ui/chat_main_page.dart';
 
 class ChatScreen extends ConsumerWidget {
   @override

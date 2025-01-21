@@ -8,7 +8,10 @@ import 'features/home_screen/home.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-
+  FlutterError.onError = (FlutterErrorDetails details) {
+    FlutterError.presentError(details);
+    // Log errors to your backend or console
+  };
   runApp(const ProviderScope(child: MyApp()));
 }
 

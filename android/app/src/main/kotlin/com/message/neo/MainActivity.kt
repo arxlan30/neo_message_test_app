@@ -1,4 +1,4 @@
-package com.message.neo.neo_messaging_app
+package com.message.neo
 
 import io.flutter.embedding.android.FlutterActivity
 

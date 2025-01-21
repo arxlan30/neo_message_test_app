@@ -18,6 +18,7 @@ import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:uuid/uuid.dart';
+import 'package:path/path.dart' as p;
 
 class ChatPage extends StatefulWidget {
   final ChatUsers chatUsers;
@@ -55,6 +56,28 @@ class _ChatPageState extends State<ChatPage> {
     });
   }
 
+  Future<void> openAssetFile(String assetPath) async {
+    try {
+      // Load the asset as bytes
+      final byteData = await rootBundle.load(assetPath);
+
+      // Get the temporary directory
+      final tempDir = await getTemporaryDirectory();
+      String fileNameFromPath = p.basename(assetPath); // Outputs: my_file.txt
+
+      // Create a file in the temporary directory
+      final file = File('${tempDir.path}/$fileNameFromPath');
+
+      // Write the bytes to the file
+      await file.writeAsBytes(byteData.buffer.asUint8List());
+
+      // Open the file in another app
+      await OpenFilex.open(file.path);
+    } catch (e) {
+      print("Error opening asset file: $e");
+    }
+  }
+
   void _handleAttachmentPressed() {
     final viewModel = context.read(ProviderService.keyboardProvider);
     viewModel.isKeyboardVisible = false;
@@ -63,7 +86,7 @@ class _ChatPageState extends State<ChatPage> {
       context: context,
       builder: (BuildContext context) => SafeArea(
         child: SizedBox(
-          height: 175,
+          height: 235,
           child: Padding(
             padding: const EdgeInsets.all(20.0),
             child: Column(
@@ -258,10 +281,12 @@ class _ChatPageState extends State<ChatPage> {
                     )),
           );
         } else {
-          await OpenFilex.open(localPath);
+          openAssetFile(localPath, );
         }
       } catch (e) {
-        await OpenFilex.open(localPath);
+        openAssetFile(localPath, );
+
+        // await OpenFilex.open(localPath);
       }
     } else if (message is types.VideoMessage) {
       // await OpenFilex.open(message.uri);

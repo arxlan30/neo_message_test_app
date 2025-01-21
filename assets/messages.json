@@ -5,25 +5,23 @@
       "id": "82091008-a484-4a89-ae75-a22bf8d6f3ac",
       "lastName": "White"
     },
-    "createdAt": 1655648400000,
-    "id": "6a1a4351-cf05-4d0c-9d0f-47ed378b6112",
+    "createdAt": 1641086364000,
+    "id": "6a1a4351-cf05-4d0c-9d0f-47ed378b6152",
     "mimeType": "audio/mpeg",
     "name": "audio message",
     "size": 10550000,
     "status": "seen",
     "duration": 10,
     "type": "video",
-    "uri": "/sdcard/Download/video1.mp4"
+    "uri": "assets/video2.mp4"
   },
-
-
   {
     "author": {
       "firstName": "Matthew",
       "id": "82091008-a484-4a89-ae75-a22bf8d6f3ac",
       "lastName": "White"
     },
-    "createdAt": 1655648403000,
+    "createdAt": 1641318489000,
     "id": "6a1a4351-cf05-4d0c-9d0f-47ed371b6112",
     "mimeType": "audio/mpeg",
     "name": "audio message",
@@ -31,7 +29,7 @@
     "status": "seen",
     "duration": 10,
     "type": "audio",
-    "uri": "/sdcard/Download/audio1.mp3"
+    "uri": "audio.mp3"
   },
   {
     "author": {
@@ -39,7 +37,7 @@
       "id": "4c2307ba-3d40-442f-b1ff-b271f63904ca",
       "lastName": "Doe"
     },
-    "createdAt": 1655648404000,
+    "createdAt": 1641388272000,
     "id": "c67ed376-52bf-4d4e-ba2a-7a0f8467b22a",
     "status": "seen",
     "text": "Ooowww ☺️",
@@ -51,37 +49,36 @@
       "id": "82091008-a484-4a89-ae75-a22bf8d6f3ac",
       "lastName": "White"
     },
-    "createdAt": 1655648403000,
+    "createdAt": 1641394077000,
     "height": 1280,
     "id": "02797655-4d73-402e-a319-50fde79e2bc4",
     "name": "madrid",
     "size": 585000,
     "status": "seen",
     "type": "image",
-    "uri": "/sdcard/Download/person2.jpeg",
+    "uri": "assets/person.png",
     "width": 1920
   },
   {
     "author": {
       "firstName": "Janice",
       "id": "e52552f4-835d-4dbe-ba77-b076e659774d",
-      "uri": "https://i.pravatar.cc/300?u=e52552f4-835d-4dbe-ba77-b076e659774d",
+      "uri": "assets/person1.png",
       "lastName": "King"
     },
-    "createdAt": 1655648402000,
+    "createdAt": 1641540953000,
     "id": "4e048753-2d60-4144-bc28-9967050aaf12",
     "status": "seen",
     "text": "What a ~~nice~~ __wonderful__ sunset! 😻",
     "type": "text"
   },
-
   {
     "author": {
       "firstName": "Matthew",
       "id": "82091008-a484-4a89-ae75-a22bf8d6f3ac",
       "lastName": "White"
     },
-    "createdAt": 1655648401000,
+    "createdAt": 1641710741000,
     "id": "64747b28-df19-4a0c-8c47-316dc3546e3c",
     "status": "seen",
     "text": "Here you go buddy! 💪",
@@ -93,23 +90,67 @@
       "id": "82091008-a484-4a89-ae75-a22bf8d6f3ac",
       "lastName": "White"
     },
-    "createdAt": 1655648400000,
-    "id": "6a1a4351-cf05-4d0c-9d0f-47ed378b6112",
+    "createdAt": 1642072847000,
+    "id": "6a1a4351-cf05-4d0c-9d0f-47ed378b60X2",
     "mimeType": "application/pdf",
     "name": "city_guide-madrid.pdf",
     "size": 10550000,
     "status": "seen",
     "type": "file",
-    "uri": "/sdcard/Download/pdf.pdf"
+    "uri": "assets/pdf.pdf"
   },
-
+  {
+    "author": {
+      "firstName": "Matthew",
+      "id": "82091008-a484-4a89-ae75-a22bf8d6f3ac",
+      "lastName": "White"
+    },
+    "createdAt": 1642207094000,
+    "id": "6a1a4351-cf05-4d0c-9d0f-47ed378b6192",
+    "mimeType": "application/pdf",
+    "name": "Doc File",
+    "size": 10550000,
+    "status": "seen",
+    "type": "file",
+    "uri": "assets/doc.doc"
+  },
+  {
+    "author": {
+      "firstName": "Matthew",
+      "id": "82091008-a484-4a89-ae75-a22bf8d6f3ac",
+      "lastName": "White"
+    },
+    "createdAt": 1642241175000,
+    "id": "6a1a4351-cf05-4d0c-9d0f-47ed378b6212",
+    "mimeType": "application/pdf",
+    "name": "Excel File",
+    "size": 10550000,
+    "status": "seen",
+    "type": "file",
+    "uri": "assets/excel.xls"
+  },
+  {
+    "author": {
+      "firstName": "Matthew",
+      "id": "82091008-a484-4a89-ae75-a22bf8d6f3ac",
+      "lastName": "White"
+    },
+    "createdAt": 1642330061000,
+    "id": "6a1a4351-cf05-4d0c-9d0f-47ed378b6110",
+    "mimeType": "application/pdf",
+    "name": "PPT File",
+    "size": 10550000,
+    "status": "seen",
+    "type": "file",
+    "uri": "assets/ppt.ppt"
+  },
   {
     "author": {
       "firstName": "John",
       "id": "4c2307ba-3d40-442f-b1ff-b271f63904ca",
       "lastName": "Doe"
     },
-    "createdAt": 1655624464000,
+    "createdAt": 1642525965000,
     "id": "38681a33-2563-42aa-957b-cfc12f791d16",
     "status": "seen",
     "text": "Matt, where is my Madrid guide?",
@@ -121,7 +162,7 @@
       "id": "82091008-a484-4a89-ae75-a22bf8d6f3ac",
       "lastName": "White"
     },
-    "createdAt": 1655624463000,
+    "createdAt": 1642712766000,
     "id": "113bb2e8-f74e-42cd-aa30-4085a0f52c58",
     "status": "seen",
     "text": "Awesome! 😍",
@@ -131,10 +172,10 @@
     "author": {
       "firstName": "Janice",
       "id": "e52552f4-835d-4dbe-ba77-b076e659774d",
-      "imageUrl": "https://i.pravatar.cc/300?u=e52552f4-835d-4dbe-ba77-b076e659774d",
+      "imageUrl": "assets/person1.png",
       "lastName": "King"
     },
-    "createdAt": 1655624462000,
+    "createdAt": 1642788922000,
     "id": "22212d42-1252-4641-9786-d6f83b2ce4a8",
     "status": "seen",
     "text": "Matt, what do you think?",
@@ -144,10 +185,10 @@
     "author": {
       "firstName": "Janice",
       "id": "e52552f4-835d-4dbe-ba77-b076e659774d",
-      "imageUrl": "https://i.pravatar.cc/300?u=e52552f4-835d-4dbe-ba77-b076e659774d",
+      "imageUrl": "assets/person1.png",
       "lastName": "King"
     },
-    "createdAt": 1655624461000,
+    "createdAt": 1643072978000,
     "id": "afc2269a-374b-4382-8864-b3b60d1e8cd7",
     "status": "seen",
     "text": "Yeah! Together with Demna, Mark Hamill and others 🥰",
@@ -159,7 +200,7 @@
       "id": "4c2307ba-3d40-442f-b1ff-b271f63904ca",
       "lastName": "Doe"
     },
-    "createdAt": 1655624460000,
+    "createdAt": 1643093255000,
     "id": "634b2f0b-2486-4bfe-b36d-1c7d6313c7b3",
     "status": "seen",
     "text": "Guys! Did you know Imagine Dragons became ambassadors for u24.gov.ua ?",

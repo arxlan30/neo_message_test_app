@@ -72,7 +72,7 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       // await player.setSource(UrlSource(audioMessage.uri));
 
-      await player.setSource(DeviceFileSource(audioMessage.uri,));
+      await player.setSource(AssetSource(audioMessage.uri,));
       // await player.();
     });
 

@@ -125,9 +125,10 @@ class _VideoScreenState extends State<VideoScreen> {
 
   @override
   void initState() {
+    print(widget.video);
     super.initState();
     WidgetsFlutterBinding.ensureInitialized();  // Add this line
-    _controller = VideoPlayerController.file(File(widget.video))
+    _controller = VideoPlayerController.asset(widget.video)
       ..initialize().then((_) {
         setState(() {});
       });
