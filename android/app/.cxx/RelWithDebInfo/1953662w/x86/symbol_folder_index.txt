@@ -1,0 +1,1 @@
+/home/xyz/StudioProjects/neo_message_app/build/app/intermediates/cxx/RelWithDebInfo/1953662w/obj/x86

@@ -20,6 +20,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:uuid/uuid.dart';
 import 'package:path/path.dart' as p;
 
+import '../../test2.dart';
+
 class ChatPage extends StatefulWidget {
   final ChatUsers chatUsers;
 
@@ -205,6 +207,11 @@ class _ChatPageState extends State<ChatPage> {
         uri: result.path,
         width: image.width.toDouble(),
       );
+
+      // String encryptionKey = 'my32charactersupersecurekey!';
+      //
+      // String encryptedFilePath =    await encryptFile(File(result!.path), encryptionKey);
+      // String decryptedFilePath = await decryptFile(File(encryptedFilePath), encryptionKey);
 
       _addMessage(message);
     }
