@@ -4,6 +4,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
 import 'package:permission_handler/permission_handler.dart';
 
+import 'communication_test.dart';
+import 'features/authentication/login_screen.dart';
 import 'features/home_screen/home.dart';
 
 void main() {
@@ -118,7 +120,7 @@ class MyApp extends StatelessWidget {
                 backgroundColor: Color.fromARGB(255, 80, 134, 161),
               ),
             ),
-            home: const MyHomePage(title: 'Neo Home Page (Demo)'),
+            home: LoginPage(),
             navigatorKey: StateService.navigatorKey,
           );
         });

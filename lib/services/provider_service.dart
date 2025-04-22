@@ -6,6 +6,9 @@ import 'package:neo_messaging_app/view_models/home_viewmodel.dart';
 import 'package:neo_messaging_app/view_models/keyboard_theme_viewmodel.dart';
 import 'package:neo_messaging_app/view_models/keyboard_viewmodel.dart';
 
+import '../view_models/contact_list_view_model.dart';
+import '../view_models/login_view_model.dart';
+
 class ProviderService {
   ProviderService._();
 
@@ -21,4 +24,9 @@ class ProviderService {
   static Provider contactDatabaseProvider = Provider<ContactDatabase>((ref) {
     return ContactDatabase();
   });
+
+  static ChangeNotifierProvider<LoginViewmodel> loginProvider =
+      StateService.createProvider(() => LoginViewmodel());
+  static ChangeNotifierProvider<ContactsViewmodel> contactsProvider =
+      StateService.createProvider(() => ContactsViewmodel());
 }

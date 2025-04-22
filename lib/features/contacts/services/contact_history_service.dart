@@ -22,7 +22,7 @@ class ContactHistoryService with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> saveToSearchHistory(int contactId) async {
+  Future<void> saveToSearchHistory(String contactId) async {
     final prefs = await SharedPreferences.getInstance();
     final now = DateTime.now().millisecondsSinceEpoch;
     final newEntry = ContactHistory(id: contactId, dateAccessed: now);

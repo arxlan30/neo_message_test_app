@@ -52,7 +52,7 @@ dependencies:
   audioplayers: ^6.0.0
   record: ^5.1.2
   permission_handler: ^11.1.0
-  pdfrx: ^1.1.14
+#  pdfrx: ^1.1.14
   drift: ^2.19.1+1
   drift_flutter: ^0.1.0
   path: ^1.9.0
@@ -68,6 +68,7 @@ dependencies:
   video_player: ^2.6.1
   encrypt: ^5.0.3
   pointycastle: ^3.7.4
+  awesome_snackbar_content: ^0.1.5
 
 
 

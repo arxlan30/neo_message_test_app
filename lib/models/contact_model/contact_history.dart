@@ -2,7 +2,7 @@ import 'dart:convert';
 
 /// Model for an entry in contact history.
 class ContactHistory {
-  final int id;
+  final String id;
   final int dateAccessed;
 
   ContactHistory({required this.id, required this.dateAccessed});

@@ -1,18 +1,19 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-
-
+import 'package:neo_messaging_app/services/state_service.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    log(StateService.currentUser!.image!);
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.all(24.0),
         child: SingleChildScrollView(
-
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -24,8 +25,8 @@ class ProfileScreen extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       radius: 50.r,
-                      backgroundImage: const NetworkImage(
-                          "https://i.pravatar.cc/300?u=e52552f4-835d-4dbe-ba77-b076e659774d"),
+                      backgroundImage:
+                          NetworkImage("${StateService.windowsIpAddress!.trim()}:8080/media?url=${StateService.currentUser!.image!.trim()}"),
                     ),
                     Positioned(
                       bottom: 0,
@@ -51,29 +52,30 @@ class ProfileScreen extends StatelessWidget {
               ),
               // Primary Contact
               const Text(
-                'Primary Contact',
+                'Name',
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
               ),
               SizedBox(
                 height: 5.h,
               ),
-              const Text(
-                '+60 234 567 890', // Replace with actual data
-                style: TextStyle(fontSize: 16),
+              Text(
+                StateService.currentUser!.name!, // Replace with actual data
+                style: const TextStyle(fontSize: 16),
               ),
               SizedBox(
                 height: 5.h,
               ),
               // Secondary Contact
               const Text(
-                'Secondary Contact',
+                'Network Name',
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
               ),
               SizedBox(
                 height: 5.h,
               ),
-              const Text(
-                '+60 987 654 321', // Replace with actual data
+              Text(
+                StateService.currentUser!.networkName!,
+                // Replace with actual data
                 style: TextStyle(fontSize: 16),
               ),
               const SizedBox(height: 20),
@@ -86,9 +88,8 @@ class ProfileScreen extends StatelessWidget {
               SizedBox(
                 height: 5.h,
               ),
-              const Text(
-                'This is a brief bio about the user. It includes some details about their interests, background, and other relevant information.',
-                // Replace with actual data
+              Text(
+                StateService.currentUser!.about ?? "",
                 style: TextStyle(fontSize: 16),
               ),
             ],
