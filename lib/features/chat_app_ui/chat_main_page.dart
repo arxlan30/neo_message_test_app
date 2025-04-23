@@ -1,10 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
+import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 import 'package:flutter_chat_types/flutter_chat_types.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:mime/mime.dart';
@@ -12,6 +15,7 @@ import 'package:neo_messaging_app/features/chat_app_ui/src/widgets/chat.dart';
 import 'package:neo_messaging_app/features/chat_app_ui/src/widgets/message/pdf_reader.dart';
 import 'package:neo_messaging_app/features/chat_app_ui/src/widgets/message/video_message.dart';
 import 'package:neo_messaging_app/models/chat_models/chat_user.dart';
+import 'package:neo_messaging_app/models/chat_models/message_model.dart';
 import 'package:neo_messaging_app/services/provider_service.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
 import 'package:open_filex/open_filex.dart';
@@ -20,31 +24,31 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:uuid/uuid.dart';
 import 'package:path/path.dart' as p;
 
+import '../../models/chat_models/chat_model.dart';
 import '../../test2.dart';
 
-class ChatPage extends StatefulWidget {
-  final ChatUsers chatUsers;
+class ChatPage extends ConsumerStatefulWidget {
+  final ChatModel chatUsers;
 
   ChatPage({super.key, required this.chatUsers});
 
   @override
-  State<ChatPage> createState() => _ChatPageState();
+  ConsumerState<ChatPage> createState() => _ChatPageState();
 }
 
-class _ChatPageState extends State<ChatPage> {
+class _ChatPageState extends ConsumerState<ChatPage> {
   List<types.Message> _messages = [];
-  final _user = const types.User(
-    id: '82091008-a484-4a89-ae75-a22bf8d6f3ac',
-    firstName: "Umar",
-    lastName: "Arsalan",
-  );
-  final _user2 = const types.User(
-    id: '82091008-a484-4a89-ae75-a22bf8d6f4ac',
-    firstName: "Janice",
-    lastName: "King",
-    imageUrl:
-        "https://i.pravatar.cc/300?u=e52552f4-835d-4dbe-ba77-b076e659774d",
-  );
+
+  types.User _user() {
+    ChatParticipant otherParticipant = widget.chatUsers.participants
+        .where((e) => e.id != StateService.currentUser!.userId)
+        .first;
+    return types.User(
+      id: otherParticipant.id,
+      firstName: otherParticipant.name,
+      lastName: "",
+    );
+  }
 
   @override
   void initState() {
@@ -52,10 +56,39 @@ class _ChatPageState extends State<ChatPage> {
     _loadMessages();
   }
 
-  void _addMessage(types.Message message) {
+  Future<void> _addMessage(types.Message message) async {
     setState(() {
       _messages.insert(0, message);
     });
+
+    final otherParticipant = widget.chatUsers.participants.firstWhere(
+        (participant) => participant.id != StateService.currentUser!.userId!);
+
+    if (message.type == MessageType.text) {
+      await ref.read(ProviderService.chatProvider).sendMessage(
+          receiver: otherParticipant,
+          message: MessageModel(
+              messageId: '',
+              senderId: StateService.currentUser!.userId!,
+              receiverId: otherParticipant.id,
+              message: message,
+              timestamp: Timestamp.now(),
+              type: message.type.toString(),
+              status: "delivered"),
+          chatId: widget.chatUsers.chatId);
+    } else {
+      await ref.read(ProviderService.chatProvider).sendMessage(
+          receiver: otherParticipant,
+          message: MessageModel(
+              messageId: '',
+              senderId: StateService.currentUser!.userId!,
+              receiverId: otherParticipant.id,
+              message: message,
+              timestamp: Timestamp.now(),
+              type: message.type.toString(),
+              status: "delivered"),
+          chatId: widget.chatUsers.chatId);
+    }
   }
 
   Future<void> openAssetFile(String assetPath) async {
@@ -150,7 +183,7 @@ class _ChatPageState extends State<ChatPage> {
       if (mimeType != null) {
         if (mimeType.startsWith('image/')) {
           message = types.ImageMessage(
-            author: _user,
+            author: _user(),
             createdAt: DateTime.now().millisecondsSinceEpoch,
             id: const Uuid().v4(),
             name: result.files.single.name,
@@ -160,7 +193,7 @@ class _ChatPageState extends State<ChatPage> {
           );
         } else if (mimeType.startsWith('video/')) {
           message = types.VideoMessage(
-              author: _user,
+              author: _user(),
               createdAt: DateTime.now().millisecondsSinceEpoch,
               id: const Uuid().v4(),
               name: result.files.single.name,
@@ -169,7 +202,7 @@ class _ChatPageState extends State<ChatPage> {
               type: MessageType.video);
         } else {
           message = types.FileMessage(
-            author: _user,
+            author: _user(),
             createdAt: DateTime.now().millisecondsSinceEpoch,
             id: const Uuid().v4(),
             mimeType: lookupMimeType(result.files.single.path!),
@@ -198,7 +231,7 @@ class _ChatPageState extends State<ChatPage> {
       final image = await decodeImageFromList(bytes);
 
       final message = types.ImageMessage(
-        author: _user,
+        author: _user(),
         createdAt: DateTime.now().millisecondsSinceEpoch,
         height: image.height.toDouble(),
         id: const Uuid().v4(),
@@ -227,7 +260,7 @@ class _ChatPageState extends State<ChatPage> {
       // final image = await decodeImageFromList(bytes);
 
       final message = types.VideoMessage(
-          author: _user,
+          author: _user(),
           createdAt: DateTime.now().millisecondsSinceEpoch,
           id: const Uuid().v4(),
           name: result.name,
@@ -288,10 +321,14 @@ class _ChatPageState extends State<ChatPage> {
                     )),
           );
         } else {
-          openAssetFile(localPath, );
+          openAssetFile(
+            localPath,
+          );
         }
       } catch (e) {
-        openAssetFile(localPath, );
+        openAssetFile(
+          localPath,
+        );
 
         // await OpenFilex.open(localPath);
       }
@@ -348,7 +385,7 @@ class _ChatPageState extends State<ChatPage> {
 
   void _handleSendPressed(types.PartialText message) {
     final textMessage = types.TextMessage(
-      author: _user,
+      author: _user(),
       createdAt: DateTime.now().millisecondsSinceEpoch,
       id: const Uuid().v4(),
       text: message.text,
@@ -358,7 +395,7 @@ class _ChatPageState extends State<ChatPage> {
 
   void _handleVoiceSendPressed(types.AudioMessage message) {
     final audioMessage = types.AudioMessage(
-      author: _user,
+      author: _user(),
       createdAt: DateTime.now().millisecondsSinceEpoch,
       id: const Uuid().v4(),
       duration: message.duration,
@@ -371,38 +408,53 @@ class _ChatPageState extends State<ChatPage> {
   }
 
   void _loadMessages() async {
-    final response = await rootBundle.loadString('assets/messages.json');
+    final messages = await ref
+        .read(ProviderService.chatProvider)
+        .getChats(widget.chatUsers.chatId);
 
-    final messages = (jsonDecode(response) as List)
-        .map((e) => types.Message.fromJson(e))
-        .toList();
-    messages.shuffle();
+    // final response = await rootBundle.loadString('assets/messages.json');
+    //
+    // final messages = (jsonDecode(response) as List)
+    //     .map((e) => types.Message.fromJson(e))
+    //     .toList();
+    // messages.shuffle();
     setState(() {
       _messages.clear();
-      _messages = messages;
+      for (int i = 0; i < messages.length; i++) {
+        _messages.add(messages[i].message);
+      }
     });
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        body: GestureDetector(
-          onTap: () {
-            final viewModel = context.read(ProviderService.keyboardProvider);
-            viewModel.isKeyboardVisible = false;
-            viewModel.setState();
-          },
-          child: Chat(
-            messages: _messages,
-            chatUsers: widget.chatUsers,
-            onVoiceSendPressed: _handleVoiceSendPressed,
-            onAttachmentPressed: _handleAttachmentPressed,
-            onMessageTap: _handleMessageTap,
-            onPreviewDataFetched: _handlePreviewDataFetched,
-            onSendPressed: _handleSendPressed,
-            showUserAvatars: true,
-            showUserNames: true,
-            user: _user,
-          ),
+  Widget build(BuildContext context) {
+    ChatParticipant otherParticipant = widget.chatUsers.participants
+        .where((e) => e.id != StateService.currentUser!.userId)
+        .first;
+    return Scaffold(
+      body: GestureDetector(
+        onTap: () {
+          final viewModel = context.read(ProviderService.keyboardProvider);
+          viewModel.isKeyboardVisible = false;
+          viewModel.setState();
+        },
+        child: Chat(
+          messages: _messages,
+          chatUsers: ChatUsers(
+              name: otherParticipant.name,
+              message: widget.chatUsers.lastMessage,
+              image: otherParticipant.image,
+              time: "Now"),
+          onVoiceSendPressed: _handleVoiceSendPressed,
+          onAttachmentPressed: _handleAttachmentPressed,
+          onMessageTap: _handleMessageTap,
+          onPreviewDataFetched: _handlePreviewDataFetched,
+          onSendPressed: _handleSendPressed,
+          showUserAvatars: true,
+          showUserNames: true,
+          user: _user(),
         ),
-      );
+      ),
+    );
+  }
 }

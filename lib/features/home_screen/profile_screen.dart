@@ -28,22 +28,22 @@ class ProfileScreen extends StatelessWidget {
                       backgroundImage:
                           NetworkImage("${StateService.windowsIpAddress!.trim()}:8080/media?url=${StateService.currentUser!.image!.trim()}"),
                     ),
-                    Positioned(
-                      bottom: 0,
-                      right: 0,
-                      child: Container(
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                        ),
-                        child: IconButton(
-                          icon: const Icon(Icons.edit),
-                          onPressed: () {
-                            // Logic to edit or change profile picture
-                          },
-                        ),
-                      ),
-                    ),
+                    // Positioned(
+                    //   bottom: 0,
+                    //   right: 0,
+                    //   child: Container(
+                    //     decoration: const BoxDecoration(
+                    //       color: Colors.white,
+                    //       shape: BoxShape.circle,
+                    //     ),
+                    //     child: IconButton(
+                    //       icon: const Icon(Icons.edit),
+                    //       onPressed: () {
+                    //         // Logic to edit or change profile picture
+                    //       },
+                    //     ),
+                    //   ),
+                    // ),
                   ],
                 ),
               ),

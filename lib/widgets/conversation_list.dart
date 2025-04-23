@@ -2,15 +2,18 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:intl/intl.dart';
 import 'package:neo_messaging_app/features/chat_app_ui/chat_main_page.dart';
 import 'package:neo_messaging_app/models/chat_models/chat_user.dart';
 import 'package:neo_messaging_app/services/provider_service.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
 
-class ConversationList extends StatefulWidget {
-  final ChatUsers chatUsers;
+import '../models/chat_models/chat_model.dart';
 
-  ConversationList({required this.chatUsers});
+class ConversationList extends StatefulWidget {
+  final ChatModel chat;
+
+  ConversationList({required this.chat});
 
   @override
   _ConversationListState createState() => _ConversationListState();
@@ -19,6 +22,9 @@ class ConversationList extends StatefulWidget {
 class _ConversationListState extends State<ConversationList> {
   @override
   Widget build(BuildContext context) {
+    ChatParticipant otherParticipant = widget.chat.participants
+        .where((e) => e.id != StateService.currentUser!.userId)
+        .first;
     return GestureDetector(
       onTap: () {
         final viewModel = context.read(ProviderService.keyboardProvider);
@@ -38,7 +44,7 @@ class _ConversationListState extends State<ConversationList> {
           context,
           MaterialPageRoute(
             builder: (context) => ChatPage(
-              chatUsers: widget.chatUsers,
+              chatUsers: widget.chat,
             ),
           ),
         );
@@ -52,12 +58,8 @@ class _ConversationListState extends State<ConversationList> {
               child: Row(
                 children: <Widget>[
                   CircleAvatar(
-                    backgroundImage:
-
-                        ///TODO: Will change it
-                        AssetImage(
-                      widget.chatUsers.image,
-                    ),
+                    backgroundImage: NetworkImage(
+                        "${StateService.windowsIpAddress!.trim()}:8080/media?url=${otherParticipant.image.trim()}"),
                     maxRadius: 25.r,
                   ),
                   SizedBox(
@@ -70,14 +72,14 @@ class _ConversationListState extends State<ConversationList> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
                           Text(
-                            widget.chatUsers.name,
+                            otherParticipant.name,
                             style: const TextStyle(fontSize: 16),
                           ),
                           SizedBox(
                             height: 4.h,
                           ),
                           Text(
-                            widget.chatUsers.message,
+                            widget.chat.lastMessage,
                             style: TextStyle(
                                 fontSize: 13,
                                 color: Colors.grey.shade600,
@@ -91,7 +93,9 @@ class _ConversationListState extends State<ConversationList> {
               ),
             ),
             Text(
-              widget.chatUsers.time,
+              context
+                  .read(ProviderService.conversationChatProvider)
+                  .formatChatDate(widget.chat.lastMessageTimestamp),
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
             ),
           ],

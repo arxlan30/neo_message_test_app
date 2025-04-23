@@ -6,6 +6,7 @@ import 'package:neo_messaging_app/architecture/base_view_model.dart';
 import 'package:neo_messaging_app/models/request_model.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
 import '../features/home_screen/home.dart';
+import '../models/chat_models/chat_model.dart';
 import '../models/user_model.dart';
 import '../services/api_service.dart';
 import '../widgets/snack_bar.dart';
@@ -19,8 +20,10 @@ class ContactsViewmodel extends BaseViewModel {
         ipAddress: '${StateService.windowsIpAddress!.trim()}:8080',
         body: RequestModel(
           requestType: RequestType.get,
-          senderId: StateService.currentUser!.userId!,
-          dataType: DataType.contacts,
+          sender: ChatParticipant(
+              id: StateService.currentUser!.userId!,
+              name: StateService.currentUser!.name!,
+              image: StateService.currentUser!.image!),          dataType: DataType.contacts,
         ),
       );
 

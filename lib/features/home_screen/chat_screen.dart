@@ -5,10 +5,13 @@ import 'package:neo_messaging_app/architecture/app_parent_widget.dart';
 import 'package:neo_messaging_app/services/provider_service.dart';
 import 'package:neo_messaging_app/widgets/conversation_list.dart';
 
+import '../../models/chat_models/chat_model.dart';
+
 class ChatScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final viewModel = ref.watch(ProviderService.keyboardProvider);
+    final viewModelCHat = ref.watch(ProviderService.conversationChatProvider);
     final homeViewModel = ref.watch(ProviderService.homeScreenProvider);
 
     return AppParentWidget(
@@ -43,6 +46,7 @@ class ChatScreen extends ConsumerWidget {
                                   viewModel.searchTextController.clear();
                                   viewModel.controllerKeyboard.clear();
                                   viewModel.setState();
+                                  viewModelCHat.getChatsConversation();
                                   // Navigator.push(
                                   //   context,
                                   //   MaterialPageRoute(
@@ -114,17 +118,32 @@ class ChatScreen extends ConsumerWidget {
                           },
                         ),
                       ),
-                      ListView.builder(
-                        itemCount: homeViewModel.filteredChatUsers.length,
-                        shrinkWrap: true,
-                        padding: const EdgeInsets.only(top: 16),
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemBuilder: (context, index) {
-                          return ConversationList(
-                            chatUsers: homeViewModel.filteredChatUsers[index],
+                      FutureBuilder<List<ChatModel>>(
+                        future: viewModelCHat.getChatsConversation(), // Call your future function here
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState == ConnectionState.waiting) {
+                            return const Center(child: CircularProgressIndicator());
+                          } else if (snapshot.hasError) {
+                            return Center(child: Text('Error: ${snapshot.error}'));
+                          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                            return const Center(child: Text('No conversations found'));
+                          }
+
+                          final chatUsers = snapshot.data!;
+                          return ListView.builder(
+                            itemCount: chatUsers.length,
+                            shrinkWrap: true,
+                            padding: const EdgeInsets.only(top: 16),
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemBuilder: (context, index) {
+                              return ConversationList(
+                                chat: chatUsers[index],
+                              );
+                            },
                           );
                         },
                       ),
+
                     ],
                   )),
             ),

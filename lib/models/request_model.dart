@@ -1,24 +1,33 @@
+import 'chat_models/chat_model.dart';
+import 'chat_models/message_model.dart';
+
 class RequestModel {
   final RequestType requestType;
-  final String message;
-  final String senderId;
-  final String receiverId;
+  final MessageModel? message;
+  final ChatParticipant sender;
+  final ChatParticipant? receiver;
+  final String chatId;
   final DataType dataType;
 
   RequestModel({
     required this.requestType,
-    this.message = "",
-    required this.senderId,
-    this.receiverId = "",
+    this.message,
+    this.chatId = "",
+    required this.sender,
+    this.receiver,
     required this.dataType,
   });
 
   factory RequestModel.fromJson(Map<String, dynamic> json) {
     return RequestModel(
+      chatId: json['chatId'],
       requestType: _requestTypeFromString(json['request_type']),
-      message: json['message'],
-      senderId: json['sender_id'],
-      receiverId: json['reciever_id'],
+      message: json['message'] != null
+          ? MessageModel.fromMap(json['message'])
+          : null,
+      // ✅ Null-safe parsing      chatId: json['chatId'],
+      sender: ChatParticipant.fromMap(json['sender']),
+      receiver: ChatParticipant.fromMap(json['receiver']),
       dataType: _dataTypeFromString(json['data_type']),
     );
   }
@@ -26,9 +35,11 @@ class RequestModel {
   Map<String, dynamic> toJson() {
     return {
       'request_type': requestType.name,
-      'message': message,
-      'sender_id': senderId,
-      'reciever_id': receiverId,
+      'chatId': chatId,
+      'message': message?.toJson(), // ✅ Only if message is not null
+
+      'sender': sender,
+      'receiver': receiver,
       'data_type': dataType.name,
     };
   }

@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 
 import '../models/request_model.dart';
 
@@ -26,6 +28,110 @@ class ApiService {
       body: jsonEncode(body.toJson()),
     );
     return response;
+  }
+
+  static Future<void> sendFileAndData(
+      {required String ipAddress,
+      required RequestModel body,
+      required File file}) async {
+    var request = http.MultipartRequest(
+      'POST',
+      Uri.parse('$ipAddress/uploadChat'),
+    );
+
+    final mimeType = getMimeType(file.path)?.split('/');
+    final fileMimeType = MediaType(mimeType![0], mimeType[1]);
+
+    // Add the file
+    request.files.add(
+      await http.MultipartFile.fromPath(
+        'file',
+        file.path,
+        contentType: fileMimeType,
+      ),
+    );
+
+    // Add the JSON data as a part of the multipart request
+    request.files.add(
+      http.MultipartFile.fromString(
+        'data',
+        jsonEncode(body.toJson()),
+        filename: 'data.json',
+        contentType: MediaType('application', 'json'),
+      ),
+    );
+    var response = await request.send();
+    print(response.statusCode);
+  }
+
+  static String? getMimeType(String filePath) {
+    final ext = filePath.split('.').last.toLowerCase();
+    switch (ext) {
+      // Images
+      case 'jpg':
+      case 'jpeg':
+        return 'image/jpeg';
+      case 'png':
+        return 'image/png';
+      case 'gif':
+        return 'image/gif';
+      case 'bmp':
+        return 'image/bmp';
+      case 'webp':
+        return 'image/webp';
+
+      // Videos
+      case 'mp4':
+        return 'video/mp4';
+      case 'mov':
+        return 'video/quicktime';
+      case 'avi':
+        return 'video/x-msvideo';
+      case 'mkv':
+        return 'video/x-matroska';
+
+      // Audio
+      case 'mp3':
+        return 'audio/mpeg';
+      case 'wav':
+        return 'audio/wav';
+      case 'aac':
+        return 'audio/aac';
+      case 'ogg':
+        return 'audio/ogg';
+
+      // Documents
+      case 'pdf':
+        return 'application/pdf';
+      case 'doc':
+        return 'application/msword';
+      case 'docx':
+        return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+      case 'xls':
+        return 'application/vnd.ms-excel';
+      case 'xlsx':
+        return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      case 'ppt':
+        return 'application/vnd.ms-powerpoint';
+      case 'pptx':
+        return 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+      case 'txt':
+        return 'text/plain';
+      case 'csv':
+        return 'text/csv';
+      case 'json':
+        return 'application/json';
+
+      // Compressed
+      case 'zip':
+        return 'application/zip';
+      case 'rar':
+        return 'application/x-rar-compressed';
+
+      // Fallback
+      default:
+        return 'application/octet-stream';
+    }
   }
 
   static Future<http.Response> receiveData({
