@@ -36,7 +36,7 @@ class LoginViewmodel extends BaseViewModel {
         log( userMap.toString());
 
         setState();
-        StateService.push(routeName: const HomeScreen());
+        StateService.pushReplacement(routeName: const HomeScreen());
       } else {
         StateService.pop();
         snackBar("Invalid email or password.", "Error", ContentType.failure);

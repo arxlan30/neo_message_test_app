@@ -11,7 +11,7 @@ class AndroidHomePage extends StatefulWidget {
 }
 
 class _AndroidHomePageState extends State<AndroidHomePage> {
-  String windowsIp = 'http://192.168.159.55:8080';
+  String windowsIp = 'http://192.168.215.225:8080';
   final TextEditingController _controller = TextEditingController();
   final TextEditingController _controller2 = TextEditingController();
   String _receivedMessage = '';
@@ -25,7 +25,7 @@ class _AndroidHomePageState extends State<AndroidHomePage> {
 
   login() async {
     final String = await ApiService.sendData(
-        ipAddress: 'http://192.168.164.79:8080',
+        ipAddress: 'http://192.168.215.225:8080',
         body: {'neo_id': "arsajhBuK4", 'pin': "12345"});
     print(String);
 

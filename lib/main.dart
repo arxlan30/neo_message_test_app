@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -6,13 +8,14 @@ import 'package:permission_handler/permission_handler.dart';
 
 import 'communication_test.dart';
 import 'features/authentication/login_screen.dart';
+import 'features/home_screen/connect_screen.dart';
 import 'features/home_screen/home.dart';
 
-void main() {
+void main() async{
   WidgetsFlutterBinding.ensureInitialized();
-
   runApp(const ProviderScope(child: MyApp()));
 }
+
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -30,6 +33,7 @@ class MyApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             title: 'Neo Messaging App',
             theme: ThemeData(
+
               /// Color scheme.
               colorScheme: ColorScheme.fromSeed(
                 seedColor: const Color.fromARGB(255, 107, 185, 249),
@@ -68,11 +72,11 @@ class MyApp extends StatelessWidget {
               /// ListTile theme.
               listTileTheme: const ListTileThemeData(
                 contentPadding:
-                    EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+                EdgeInsets.symmetric(horizontal: 8, vertical: 0),
                 horizontalTitleGap: 8,
                 dense: true,
                 subtitleTextStyle:
-                    TextStyle(color: Colors.black54, fontSize: 5),
+                TextStyle(color: Colors.black54, fontSize: 5),
               ),
 
               /// Icon theme.
@@ -120,7 +124,7 @@ class MyApp extends StatelessWidget {
                 backgroundColor: Color.fromARGB(255, 80, 134, 161),
               ),
             ),
-            home: LoginPage(),
+            home: ConnectScreen(),
             navigatorKey: StateService.navigatorKey,
           );
         });

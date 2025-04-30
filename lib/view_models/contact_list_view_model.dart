@@ -7,6 +7,7 @@ import 'package:neo_messaging_app/models/request_model.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
 import '../features/home_screen/home.dart';
 import '../models/chat_models/chat_model.dart';
+import '../models/chat_models/message_model.dart';
 import '../models/user_model.dart';
 import '../services/api_service.dart';
 import '../widgets/snack_bar.dart';
@@ -23,7 +24,8 @@ class ContactsViewmodel extends BaseViewModel {
           sender: ChatParticipant(
               id: StateService.currentUser!.userId!,
               name: StateService.currentUser!.name!,
-              image: StateService.currentUser!.image!),          dataType: DataType.contacts,
+              image: StateService.currentUser!.image!),
+          dataType: DataType.contacts,
         ),
       );
 
@@ -41,6 +43,39 @@ class ContactsViewmodel extends BaseViewModel {
       snackBar("Error occurred try again & check your connection", "Error",
           ContentType.failure);
 
+      return []; // Return empty list on error
+    }
+  }
+
+  Future<List<MessageModel>> getSingleChat(ChatParticipant receiver) async {
+    try {
+      final response = await ApiService.getOrSendChatData(
+        ipAddress: '${StateService.windowsIpAddress!.trim()}:8080',
+        body: RequestModel(
+            requestType: RequestType.get,
+            receiver: receiver,
+            sender: ChatParticipant(
+                id: StateService.currentUser!.userId!,
+                name: StateService.currentUser!.name!,
+                image: StateService.currentUser!.image!),
+            dataType: DataType.chat,
+            chatId: ""),
+      );
+
+      if (response.body != "false" && response.body.toString() != "null") {
+        final List<dynamic> chatList = jsonDecode(response.body);
+        final chat = chatList
+            .map((userMap) => MessageModel.fromMap(userMap))
+            .toList();
+
+        return chat;
+      } else {
+        return [];
+      }
+    } catch (e) {
+      log(e.toString());
+      snackBar("Error occurred try again & check your connection", "Error",
+          ContentType.failure);
       return []; // Return empty list on error
     }
   }

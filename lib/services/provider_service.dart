@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:neo_messaging_app/features/contacts/services/contact_history_service.dart';
 import 'package:neo_messaging_app/models/contact_model/database/contact_database.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
+import 'package:neo_messaging_app/view_models/connection_view_model.dart';
 import 'package:neo_messaging_app/view_models/home_viewmodel.dart';
 import 'package:neo_messaging_app/view_models/keyboard_theme_viewmodel.dart';
 import 'package:neo_messaging_app/view_models/keyboard_viewmodel.dart';
@@ -36,4 +37,6 @@ class ProviderService {
       StateService.createProvider(() => ConversationChatViewModel());
   static ChangeNotifierProvider<ChatViewModel> chatProvider =
       StateService.createProvider(() => ChatViewModel());
+  static ChangeNotifierProvider<ConnectionViewmodel> connectionProvider =
+      StateService.createProvider(() => ConnectionViewmodel());
 }

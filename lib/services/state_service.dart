@@ -16,7 +16,7 @@ class StateService {
   }
 
   static User? currentUser;
-  static String? windowsIpAddress = "http://192.168.164.146";
+  static String? windowsIpAddress = "";
 
   static void push({required Widget routeName}) {
     Navigator.push(
@@ -25,10 +25,17 @@ class StateService {
     );
   }
 
+  static bool isLocalPath(String path) {
+    final uri = Uri.tryParse(path);
+
+    return uri == null || uri.scheme.isEmpty || uri.scheme == 'file';
+  }
+
   static void pushReplacement({required Widget routeName}) {
-    Navigator.pushReplacement(
+    Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (context) => routeName),
+      (route) => false,
     );
   }
 

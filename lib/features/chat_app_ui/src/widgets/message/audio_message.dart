@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as type;
 import 'package:neo_messaging_app/features/chat_app_ui/flutter_chat_ui.dart';
 
+import '../../../../../services/state_service.dart';
+
 /// this widget is used to render voice note container
 /// with ist full functionality
 
@@ -14,12 +16,11 @@ class AudioMessageWidget extends StatefulWidget {
   final Color inActiveAudioSliderColor;
   final Color activeAudioSliderColor;
 
-  AudioMessageWidget(
-      {Key? key,
-      required this.message,
-      required this.senderColor,
-      required this.inActiveAudioSliderColor,
-      required this.activeAudioSliderColor})
+  AudioMessageWidget({Key? key,
+    required this.message,
+    required this.senderColor,
+    required this.inActiveAudioSliderColor,
+    required this.activeAudioSliderColor})
       : super(key: key);
 
   @override
@@ -42,9 +43,17 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget> {
 
   bool get _isPaused => _playerState == PlayerState.paused;
 
-  String get _durationText => _duration?.toString().split('.').first ?? '';
+  String get _durationText =>
+      _duration
+          ?.toString()
+          .split('.')
+          .first ?? '';
 
-  String get _positionText => _position?.toString().split('.').first ?? '';
+  String get _positionText =>
+      _position
+          ?.toString()
+          .split('.')
+          .first ?? '';
 
   @override
   void initState() {
@@ -71,22 +80,29 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget> {
     // Start the player as soon as the app is displayed.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       // await player.setSource(UrlSource(audioMessage.uri));
+      print(audioMessage.uri);
+      if(StateService.isLocalPath(audioMessage.uri)) {
+        await player.setSource(DeviceFileSource(audioMessage.uri,));
+      }else{
+        await player.setSource(UrlSource(audioMessage.uri,));
 
-      await player.setSource(AssetSource(audioMessage.uri,));
+      }
       // await player.();
     });
 
     _playerState = player.state;
-  await  player.getDuration().then(
-          (value) => setState(() {
+    await player.getDuration().then(
+          (value) =>
+          setState(() {
             _duration = value;
           }),
-        );
+    );
     await player.getCurrentPosition().then(
-          (value) => setState(() {
+          (value) =>
+          setState(() {
             _position = value;
           }),
-        );
+    );
     _initStreams();
     setState(() {
       loading = false;
@@ -114,14 +130,18 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget> {
   @override
   Widget build(BuildContext context) {
     final audioMessage = widget.message as type.AudioMessage;
-
-    bool sender = widget.message.author.id == _user.id;
+print(widget.message.author.id );
+print(StateService.currentUser!.userId!);
+    bool sender = widget.message.author.id == StateService.currentUser!.userId!;
     return Column(
       crossAxisAlignment:
-          sender ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+      sender ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
         Container(
-          width: MediaQuery.of(context).size.width * 0.7,
+          width: MediaQuery
+              .of(context)
+              .size
+              .width * 0.7,
           padding: const EdgeInsets.symmetric(
             horizontal: 10 * 0.75,
           ),
@@ -130,9 +150,11 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget> {
             color: (widget.senderColor).withOpacity(sender ? 1 : 0.1),
           ),
           child: Row(
+
             /// mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              loading ? const Center(child: CircularProgressIndicator(strokeWidth: 2,color: secondary,)):  IconButton(
+              loading ? const Center(child: CircularProgressIndicator(
+                strokeWidth: 2, color: secondary,)) : IconButton(
                 onPressed: () {
                   isPlaying ? _pause() : _play();
                   setState(() {
@@ -147,23 +169,24 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget> {
               ),
               Expanded(
                 child: Slider(
-                    activeColor: widget.activeAudioSliderColor,
-                    inactiveColor: widget.inActiveAudioSliderColor,
-                    max: _duration?.inMilliseconds.toDouble() ?? 1,
-                    value: _position?.inMilliseconds.toDouble() ?? 0,
-                    onChanged: (d) {
-                      setState(() {
-                        player.seek(Duration(milliseconds: d.toInt()));
-                      });
-                    }),
+                  activeColor: widget.activeAudioSliderColor,
+                  inactiveColor: widget.inActiveAudioSliderColor,
+                  max: _duration?.inMilliseconds.toDouble() ?? 1,
+                  value: (_position?.inMilliseconds.toDouble() ?? 0).clamp(0.0, _duration?.inMilliseconds.toDouble() ?? 1),
+                  onChanged: (d) {
+                    setState(() {
+                      player.seek(Duration(milliseconds: d.toInt()));
+                    });
+                  },
+                ),
               ),
-              _position != null
-                  ? Text(
-                _printDuration(audioMessage.duration),
-                      style: TextStyle(
-                          fontSize: 12, color: sender ? Colors.white : null),
-                    )
-                  : SizedBox(),
+              // _position != null
+              //     ? Text(
+              //   _printDuration(audioMessage.duration),
+              //   style: TextStyle(
+              //       fontSize: 12, color: sender ? Colors.white : null),
+              // )
+              //     : SizedBox(),
             ],
           ),
         ),
@@ -178,7 +201,7 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget> {
     });
 
     _positionSubscription = player.onPositionChanged.listen(
-      (p) => setState(() => _position = p),
+          (p) => setState(() => _position = p),
     );
 
     _playerCompleteSubscription = player.onPlayerComplete.listen((event) {
@@ -191,10 +214,10 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget> {
 
     _playerStateChangeSubscription =
         player.onPlayerStateChanged.listen((state) {
-      setState(() {
-        _playerState = state;
-      });
-    });
+          setState(() {
+            _playerState = state;
+          });
+        });
   }
 
   Future<void> _play() async {
@@ -221,7 +244,7 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget> {
     String twoDigitMinutes = twoDigits(duration.inMinutes.remainder(60));
     String twoDigitSeconds = twoDigits(duration.inSeconds.remainder(60));
     String hoursString =
-        duration.inHours == 0 ? '' : "${twoDigits(duration.inHours)}:";
+    duration.inHours == 0 ? '' : "${twoDigits(duration.inHours)}:";
     return "$hoursString$twoDigitMinutes:$twoDigitSeconds";
   }
 }

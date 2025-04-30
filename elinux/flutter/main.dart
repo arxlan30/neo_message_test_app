@@ -7,6 +7,5 @@ import 'package:neo_messaging_app/main.dart' as entrypoint;
 import 'generated_plugin_registrant.dart';
 
 Future<void> main() async {
-  registerPlugins();
   entrypoint.main();
 }

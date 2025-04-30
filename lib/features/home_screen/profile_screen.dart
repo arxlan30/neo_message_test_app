@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
@@ -25,8 +26,9 @@ class ProfileScreen extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       radius: 50.r,
-                      backgroundImage:
-                          NetworkImage("${StateService.windowsIpAddress!.trim()}:8080/media?url=${StateService.currentUser!.image!.trim()}"),
+                      backgroundImage: CachedNetworkImageProvider(
+                        "${StateService.windowsIpAddress!.trim()}:8080/media?url=${StateService.currentUser!.image!.trim()}",
+                      ),
                     ),
                     // Positioned(
                     //   bottom: 0,

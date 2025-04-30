@@ -40,12 +40,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   List<types.Message> _messages = [];
 
   types.User _user() {
-    ChatParticipant otherParticipant = widget.chatUsers.participants
-        .where((e) => e.id != StateService.currentUser!.userId)
-        .first;
     return types.User(
-      id: otherParticipant.id,
-      firstName: otherParticipant.name,
+      id: StateService.currentUser!.userId!,
+      firstName: StateService.currentUser!.name,
       lastName: "",
     );
   }
@@ -93,21 +90,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
   Future<void> openAssetFile(String assetPath) async {
     try {
-      // Load the asset as bytes
-      final byteData = await rootBundle.load(assetPath);
-
-      // Get the temporary directory
-      final tempDir = await getTemporaryDirectory();
-      String fileNameFromPath = p.basename(assetPath); // Outputs: my_file.txt
-
-      // Create a file in the temporary directory
-      final file = File('${tempDir.path}/$fileNameFromPath');
-
-      // Write the bytes to the file
-      await file.writeAsBytes(byteData.buffer.asUint8List());
-
-      // Open the file in another app
-      await OpenFilex.open(file.path);
+      await OpenFilex.open(assetPath);
     } catch (e) {
       print("Error opening asset file: $e");
     }
@@ -289,7 +272,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           });
 
           final client = http.Client();
-          final request = await client.get(Uri.parse(message.uri));
+          final request = await client.get(Uri.parse(
+              "${StateService.windowsIpAddress!.trim()}:8080/media?url=${message.uri}"));
           final bytes = request.bodyBytes;
           final documentsDir = (await getApplicationDocumentsDirectory()).path;
           localPath = '$documentsDir/${message.name}';
@@ -408,9 +392,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   }
 
   void _loadMessages() async {
-    final messages = await ref
-        .read(ProviderService.chatProvider)
-        .getChats(widget.chatUsers.chatId);
+    final messages = await ref.read(ProviderService.chatProvider).getChats(
+        widget.chatUsers.chatId,
+        widget.chatUsers.participants
+            .where((e) => e.id != StateService.currentUser!.userId)
+            .first);
 
     // final response = await rootBundle.loadString('assets/messages.json');
     //

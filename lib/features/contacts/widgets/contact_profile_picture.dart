@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:neo_messaging_app/models/contact_model/database/contact_database.dart';
 
@@ -16,13 +17,16 @@ class ContactProfilePicture extends StatelessWidget {
           Colors.primaries[contact.name!.length % Colors.primaries.length],
       child: contact.image!.isNotEmpty
           ? ClipOval(
-              child: Image.network(
-                "${StateService.windowsIpAddress!.trim()}:8080/media?url=${contact.image!.trim()}",
-                fit: BoxFit.cover,
-                width: double.infinity,
-                height: double.infinity,
-              ),
-            )
+              child: CachedNetworkImage(
+              imageUrl:
+                  "${StateService.windowsIpAddress!.trim()}:8080/media?url=${contact.image!.trim()}",
+              fit: BoxFit.cover,
+              width: double.infinity,
+              height: double.infinity,
+              placeholder: (context, url) =>
+                  const Center(child: CircularProgressIndicator()),
+              errorWidget: (context, url, error) => const Icon(Icons.error),
+            ))
           : Text(
               contact.name![0].toUpperCase(),
               style: const TextStyle(color: Colors.white),

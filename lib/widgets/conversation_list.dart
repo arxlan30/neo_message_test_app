@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
@@ -28,14 +29,11 @@ class _ConversationListState extends State<ConversationList> {
     return GestureDetector(
       onTap: () {
         final viewModel = context.read(ProviderService.keyboardProvider);
-        final homeViewModel = context.read(ProviderService.homeScreenProvider);
 
         viewModel.isKeyboardVisible = false;
         try {
           viewModel.searchTextController.clear();
           viewModel.controllerKeyboard.clear();
-          homeViewModel.filteredChatUsers = chatUsers;
-          homeViewModel.setState();
           viewModel.setState();
         } catch (e) {
           log(e.toString());
@@ -58,7 +56,7 @@ class _ConversationListState extends State<ConversationList> {
               child: Row(
                 children: <Widget>[
                   CircleAvatar(
-                    backgroundImage: NetworkImage(
+                    backgroundImage: CachedNetworkImageProvider(
                         "${StateService.windowsIpAddress!.trim()}:8080/media?url=${otherParticipant.image.trim()}"),
                     maxRadius: 25.r,
                   ),

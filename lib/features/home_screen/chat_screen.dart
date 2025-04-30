@@ -11,7 +11,7 @@ class ChatScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final viewModel = ref.watch(ProviderService.keyboardProvider);
-    final viewModelCHat = ref.watch(ProviderService.conversationChatProvider);
+    final viewModelChat = ref.watch(ProviderService.conversationChatProvider);
     final homeViewModel = ref.watch(ProviderService.homeScreenProvider);
 
     return AppParentWidget(
@@ -46,7 +46,8 @@ class ChatScreen extends ConsumerWidget {
                                   viewModel.searchTextController.clear();
                                   viewModel.controllerKeyboard.clear();
                                   viewModel.setState();
-                                  viewModelCHat.getChatsConversation();
+                                  viewModelChat.getChatsConversation();
+                                  homeViewModel.onItemTapped(1);
                                   // Navigator.push(
                                   //   context,
                                   //   MaterialPageRoute(
@@ -107,8 +108,8 @@ class ChatScreen extends ConsumerWidget {
                                     BorderSide(color: Colors.grey.shade100)),
                           ),
                           controller: viewModel.searchTextController,
-                          onChanged: (e){
-                             homeViewModel.filterSearchResults(e);
+                          onChanged: (e) {
+                            viewModelChat.filterSearchResults(e);
                           },
                           onTap: () {
                             viewModel.isKeyboardVisible = true;
@@ -118,32 +119,25 @@ class ChatScreen extends ConsumerWidget {
                           },
                         ),
                       ),
-                      FutureBuilder<List<ChatModel>>(
-                        future: viewModelCHat.getChatsConversation(), // Call your future function here
-                        builder: (context, snapshot) {
-                          if (snapshot.connectionState == ConnectionState.waiting) {
-                            return const Center(child: CircularProgressIndicator());
-                          } else if (snapshot.hasError) {
-                            return Center(child: Text('Error: ${snapshot.error}'));
-                          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                            return const Center(child: Text('No conversations found'));
-                          }
-
-                          final chatUsers = snapshot.data!;
-                          return ListView.builder(
-                            itemCount: chatUsers.length,
-                            shrinkWrap: true,
-                            padding: const EdgeInsets.only(top: 16),
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemBuilder: (context, index) {
-                              return ConversationList(
-                                chat: chatUsers[index],
-                              );
-                            },
-                          );
-                        },
-                      ),
-
+                      viewModelChat.loader
+                          ? const Center(child: CircularProgressIndicator())
+                          : ListView.builder(
+                              itemCount:
+                                  viewModel.searchTextController.text.isNotEmpty
+                                      ? viewModelChat.filteredChatUsers.length
+                                      : viewModelChat.conversations.length,
+                              shrinkWrap: true,
+                              padding: const EdgeInsets.only(top: 16),
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemBuilder: (context, index) {
+                                return ConversationList(
+                                  chat: viewModel
+                                          .searchTextController.text.isNotEmpty
+                                      ? viewModelChat.filteredChatUsers[index]
+                                      : viewModelChat.conversations[index],
+                                );
+                              },
+                            )
                     ],
                   )),
             ),

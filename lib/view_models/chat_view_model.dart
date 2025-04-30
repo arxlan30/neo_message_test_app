@@ -16,12 +16,14 @@ import '../services/state_service.dart';
 import '../widgets/snack_bar.dart';
 
 class ChatViewModel extends BaseViewModel {
-  Future<List<MessageModel>> getChats(String chatID) async {
+  Future<List<MessageModel>> getChats(
+      String chatID, ChatParticipant receiver) async {
     try {
       final response = await ApiService.getOrSendChatData(
         ipAddress: '${StateService.windowsIpAddress!.trim()}:8080',
         body: RequestModel(
             requestType: RequestType.get,
+            receiver: receiver,
             sender: ChatParticipant(
                 id: StateService.currentUser!.userId!,
                 name: StateService.currentUser!.name!,
@@ -31,10 +33,9 @@ class ChatViewModel extends BaseViewModel {
       );
 
       if (response.body != "false" && response.body.toString() != "null") {
-        final List<dynamic> userJsonList = jsonDecode(response.body);
-        final chat = userJsonList
-            .map((userMap) => MessageModel.fromMap(userMap))
-            .toList();
+        final List<dynamic> chatList = jsonDecode(response.body);
+        final chat =
+            chatList.map((userMap) => MessageModel.fromMap(userMap)).toList();
 
         return chat;
       } else {
@@ -53,39 +54,39 @@ class ChatViewModel extends BaseViewModel {
       required MessageModel message,
       required String chatId}) async {
     // try {
-      if (message.message.type == types.MessageType.text) {
-        await ApiService.getOrSendChatData(
-          ipAddress: '${StateService.windowsIpAddress!.trim()}:8080',
-          body: RequestModel(
-            requestType: RequestType.post,
-            sender: ChatParticipant(
-                id: StateService.currentUser!.userId!,
-                name: StateService.currentUser!.name!,
-                image: StateService.currentUser!.image!),
-            receiver: receiver,
-            chatId: chatId,
-            message: message,
-            dataType: DataType.chat,
-          ),
-        );
-      } else {
-        print("loooooog");
-        await ApiService.sendFileAndData(
-          ipAddress: '${StateService.windowsIpAddress!.trim()}:8080',
-          body: RequestModel(
-            requestType: RequestType.post,
-            sender: ChatParticipant(
-                id: StateService.currentUser!.userId!,
-                name: StateService.currentUser!.name!,
-                image: StateService.currentUser!.image!),
-            receiver: receiver,
-            chatId: chatId,
-            message: message,
-            dataType: DataType.chat,
-          ),
-          file: File(getUriFromMessage(message.message)!),
-        );
-      }
+    if (message.message.type == types.MessageType.text) {
+      await ApiService.getOrSendChatData(
+        ipAddress: '${StateService.windowsIpAddress!.trim()}:8080',
+        body: RequestModel(
+          requestType: RequestType.post,
+          sender: ChatParticipant(
+              id: StateService.currentUser!.userId!,
+              name: StateService.currentUser!.name!,
+              image: StateService.currentUser!.image!),
+          receiver: receiver,
+          chatId: chatId,
+          message: message,
+          dataType: DataType.chat,
+        ),
+      );
+    } else {
+      print("loooooog");
+      await ApiService.sendFileAndData(
+        ipAddress: '${StateService.windowsIpAddress!.trim()}:8080',
+        body: RequestModel(
+          requestType: RequestType.post,
+          sender: ChatParticipant(
+              id: StateService.currentUser!.userId!,
+              name: StateService.currentUser!.name!,
+              image: StateService.currentUser!.image!),
+          receiver: receiver,
+          chatId: chatId,
+          message: message,
+          dataType: DataType.chat,
+        ),
+        file: File(getUriFromMessage(message.message)!),
+      );
+    }
     // } catch (e) {
     //   log(e.toString());
     //   snackBar("Error occurred try again & check your connection", "Error",

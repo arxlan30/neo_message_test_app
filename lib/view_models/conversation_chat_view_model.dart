@@ -13,8 +13,15 @@ import '../services/state_service.dart';
 import '../widgets/snack_bar.dart';
 
 class ConversationChatViewModel extends BaseViewModel {
-  Future<List<ChatModel>> getChatsConversation() async {
+  List<ChatModel> conversations = [];
+  bool loader = false;
+  List<ChatModel> filteredChatUsers = [];
+
+  Future<void> getChatsConversation() async {
     try {
+      loader = true;
+      setState();
+
       final response = await ApiService.getOrSendChatData(
         ipAddress: '${StateService.windowsIpAddress!.trim()}:8080',
         body: RequestModel(
@@ -29,18 +36,49 @@ class ConversationChatViewModel extends BaseViewModel {
 
       if (response.body != "false") {
         final List<dynamic> userJsonList = jsonDecode(response.body);
-        final conversations =
+        final conversation =
             userJsonList.map((userMap) => ChatModel.fromMap(userMap)).toList();
 
-        return conversations;
+        conversations = conversation;
       } else {
-        return [];
+        conversations = [];
       }
+      loader = false;
+
+      setState();
     } catch (e) {
+      loader = false;
+
       log(e.toString());
       snackBar("Error occurred try again & check your connection", "Error",
           ContentType.failure);
-      return []; // Return empty list on error
+      conversations = [];
+      setState();
+    }
+  }
+
+  void filterSearchResults(String query) {
+    List<ChatModel> dummySearchList = [];
+    dummySearchList.addAll(conversations);
+    if (query.isNotEmpty) {
+      List<ChatModel> dummyListData = [];
+      for (var item in dummySearchList) {
+        if (item.participants
+            .where((e) => e.id != StateService.currentUser!.userId)
+            .first
+            .name
+            .toLowerCase()
+            .contains(query.toLowerCase())) {
+          dummyListData.add(item);
+        }
+      }
+      filteredChatUsers = dummyListData;
+      setState();
+
+      return;
+    } else {
+      filteredChatUsers = conversations;
+      setState();
     }
   }
 

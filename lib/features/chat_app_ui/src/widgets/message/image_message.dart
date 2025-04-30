@@ -1,6 +1,8 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 
+import '../../../../../services/state_service.dart';
 import '../../conditional/conditional.dart';
 import '../../util.dart';
 import '../state/inherited_chat_theme.dart';
@@ -51,12 +53,13 @@ class _ImageMessageState extends State<ImageMessage> {
     super.initState();
     _image = widget.imageProviderBuilder != null
         ? widget.imageProviderBuilder!(
-            uri: widget.message.uri,
+            uri:
+            widget.message.uri,
             imageHeaders: widget.imageHeaders,
             conditional: Conditional(),
           )
         : Conditional().getProvider(
-            widget.message.uri,
+      widget.message.uri,
             headers: widget.imageHeaders,
           );
     _size = Size(widget.message.width ?? 0, widget.message.height ?? 0);
@@ -125,12 +128,21 @@ class _ImageMessageState extends State<ImageMessage> {
               ),
               width: 64,
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(15),
-                child: Image(
-                  fit: BoxFit.cover,
-                  image: _image!,
-                ),
-              ),
+                  borderRadius: BorderRadius.circular(15),
+                  child: StateService.isLocalPath(widget.message.uri)
+                      ? Image(
+                          fit: BoxFit.contain,
+                          image: _image!,
+                        )
+                      : CachedNetworkImage(
+                          imageUrl:
+                              "${StateService.windowsIpAddress!.trim()}:8080/media?url=${widget.message.uri}",
+                          fit: BoxFit.contain,
+                          placeholder: (context, url) =>
+                              const Center(child: CircularProgressIndicator()),
+                          errorWidget: (context, url, error) =>
+                              const Icon(Icons.error),
+                        )),
             ),
             Flexible(
               child: Container(
@@ -183,12 +195,21 @@ class _ImageMessageState extends State<ImageMessage> {
           minWidth: 170,
         ),
         child: AspectRatio(
-          aspectRatio: _size.aspectRatio > 0 ? _size.aspectRatio : 1,
-          child: Image(
-            fit: BoxFit.contain,
-            image: _image!,
-          ),
-        ),
+            aspectRatio: _size.aspectRatio > 0 ? _size.aspectRatio : 1,
+            child: StateService.isLocalPath(widget.message.uri)
+                ? Image(
+                    fit: BoxFit.contain,
+                    image: _image!,
+                  )
+                : CachedNetworkImage(
+                    imageUrl:
+                        "${StateService.windowsIpAddress!.trim()}:8080/media?url=${widget.message.uri}",
+                    fit: BoxFit.contain,
+                    placeholder: (context, url) =>
+                        const Center(child: CircularProgressIndicator()),
+                    errorWidget: (context, url, error) =>
+                        const Icon(Icons.error),
+                  )),
       );
     }
   }
