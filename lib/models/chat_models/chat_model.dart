@@ -37,7 +37,7 @@ class ChatModel {
       'participants': participants.map((e) => e.toJson()).toList(),
       'participantIds': participantIds,
       'lastMessage': lastMessage,
-      'lastMessageTimestamp': lastMessageTimestamp,
+      'lastMessageTimestamp': lastMessageTimestamp.toDate().toIso8601String(),
       'unreadCount': unreadCount,
     };
   }

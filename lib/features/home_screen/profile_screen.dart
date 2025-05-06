@@ -3,7 +3,11 @@ import 'dart:developer';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:neo_messaging_app/features/home_screen/connect_screen.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../widgets/buttons.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -92,7 +96,21 @@ class ProfileScreen extends StatelessWidget {
               ),
               Text(
                 StateService.currentUser!.about ?? "",
-                style: TextStyle(fontSize: 16),
+                style: const TextStyle(fontSize: 16),
+              ),
+              SizedBox(
+                height: 60.h,
+              ),
+              MyButtonForAuth(
+                onTap: () async {
+                  final SharedPreferences prefs =
+                      await SharedPreferences.getInstance();
+
+                  await prefs.clear();
+
+                  StateService.pushReplacement(routeName: ConnectScreen());
+                },
+                text: 'Log out',
               ),
             ],
           ),

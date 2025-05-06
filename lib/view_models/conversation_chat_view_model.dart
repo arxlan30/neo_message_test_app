@@ -5,6 +5,7 @@ import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 import 'package:neo_messaging_app/architecture/base_view_model.dart';
+import 'package:neo_messaging_app/services/local_storage.dart';
 
 import '../models/chat_models/chat_model.dart';
 import '../models/request_model.dart';
@@ -18,7 +19,7 @@ class ConversationChatViewModel extends BaseViewModel {
   List<ChatModel> filteredChatUsers = [];
 
   Future<void> getChatsConversation() async {
-    try {
+    // try {
       loader = true;
       setState();
 
@@ -39,22 +40,29 @@ class ConversationChatViewModel extends BaseViewModel {
         final conversation =
             userJsonList.map((userMap) => ChatModel.fromMap(userMap)).toList();
 
-        conversations = conversation;
+        final file = await ChatStorage.localFile;
+        if (await file.exists()) {
+          await ChatStorage.deleteAllChatConversations();
+          await ChatStorage.writeChatConversations(conversation);
+        } else {
+          await ChatStorage.writeChatConversations(conversation);
+        }
+        conversations = await ChatStorage.readChatConversations();
       } else {
         conversations = [];
       }
       loader = false;
 
       setState();
-    } catch (e) {
-      loader = false;
-
-      log(e.toString());
-      snackBar("Error occurred try again & check your connection", "Error",
-          ContentType.failure);
-      conversations = [];
-      setState();
-    }
+    // } catch (e) {
+    //   loader = false;
+    //
+    //   log(e.toString());
+    //   snackBar("Error occurred try again & check your connection", "Error",
+    //       ContentType.failure);
+    //   conversations = [];
+    //   setState();
+    // }
   }
 
   void filterSearchResults(String query) {

@@ -84,7 +84,7 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget> {
       if(StateService.isLocalPath(audioMessage.uri)) {
         await player.setSource(DeviceFileSource(audioMessage.uri,));
       }else{
-        await player.setSource(UrlSource(audioMessage.uri,));
+        await player.setSource(UrlSource("${StateService.windowsIpAddress!.trim()}:8080/media?url=${audioMessage.uri}",));
 
       }
       // await player.();

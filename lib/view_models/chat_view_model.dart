@@ -12,6 +12,7 @@ import '../models/chat_models/chat_model.dart';
 import '../models/chat_models/message_model.dart';
 import '../models/request_model.dart';
 import '../services/api_service.dart';
+import '../services/local_storage.dart';
 import '../services/state_service.dart';
 import '../widgets/snack_bar.dart';
 
@@ -37,6 +38,9 @@ class ChatViewModel extends BaseViewModel {
         final chat =
             chatList.map((userMap) => MessageModel.fromMap(userMap)).toList();
 
+
+        List<ChatModel> conversations = await ChatStorage.readChatConversations();
+        // conversations.where((e)=>e.chatId == chatID).first.;
         return chat;
       } else {
         return [];

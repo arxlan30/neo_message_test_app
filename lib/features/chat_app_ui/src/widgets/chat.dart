@@ -42,6 +42,7 @@ class Chat extends StatefulWidget {
     super.key,
     this.audioMessageBuilder,
     this.avatarBuilder,
+    required this.loader,
     required this.onVoiceSendPressed,
     this.bubbleBuilder,
     this.bubbleRtlAlignment = BubbleRtlAlignment.right,
@@ -115,6 +116,7 @@ class Chat extends StatefulWidget {
   final Widget Function(types.AudioMessage, {required int messageWidth})?
   audioMessageBuilder;
   final ChatUsers chatUsers;
+  final bool loader;
 
   /// See [Message.avatarBuilder].
   final Widget Function(types.User author)? avatarBuilder;
@@ -667,7 +669,7 @@ class ChatState extends State<Chat> {
               ),
             ),
           ),
-          body: InheritedUser(
+          body: widget.loader ? const Center(child: CircularProgressIndicator()) :InheritedUser(
             user: widget.user,
             child: InheritedChatTheme(
               theme: widget.theme,

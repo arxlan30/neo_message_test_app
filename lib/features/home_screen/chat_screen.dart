@@ -17,129 +17,134 @@ class ChatScreen extends ConsumerWidget {
     return AppParentWidget(
         viewModel: homeViewModel,
         buildMethod: (context, ref) {
-          return Scaffold(
-            body: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              child: GestureDetector(
-                  onTap: () {
-                    viewModel.isKeyboardVisible = false;
-                    viewModel.setState();
-                  },
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      SafeArea(
-                        child: Padding(
-                          padding: const EdgeInsets.only(
-                              left: 16, right: 16, top: 10),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: <Widget>[
-                              const Text(
-                                "Conversations",
-                                style: TextStyle(
-                                    fontSize: 20, fontWeight: FontWeight.bold),
-                              ),
-                              GestureDetector(
-                                onTap: () {
-                                  viewModel.isKeyboardVisible = false;
-                                  viewModel.searchTextController.clear();
-                                  viewModel.controllerKeyboard.clear();
-                                  viewModel.setState();
-                                  viewModelChat.getChatsConversation();
-                                  homeViewModel.onItemTapped(1);
-                                  // Navigator.push(
-                                  //   context,
-                                  //   MaterialPageRoute(
-                                  //     builder: (context) => const ChatPage(chatUsers: ,),
-                                  //   ),
-                                  // );
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.only(
-                                      left: 8, right: 10, top: 5, bottom: 5),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(30),
-                                    color: Colors.pink[50],
-                                  ),
-                                  child: Row(
-                                    children: <Widget>[
-                                      Icon(
-                                        Icons.add,
-                                        color: Colors.pink,
-                                        size: 17.sp,
-                                      ),
-                                      SizedBox(
-                                        width: 2.w,
-                                      ),
-                                      const Text(
-                                        "Add New",
-                                        style: TextStyle(
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.bold),
-                                      ),
-                                    ],
-                                  ),
+          return GestureDetector(
+            onTap: (){
+              viewModelChat.getChatsConversation();
+            },
+            child: Scaffold(
+              body: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                child: GestureDetector(
+                    onTap: () {
+                      viewModel.isKeyboardVisible = false;
+                      viewModel.setState();
+                    },
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        SafeArea(
+                          child: Padding(
+                            padding: const EdgeInsets.only(
+                                left: 16, right: 16, top: 10),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: <Widget>[
+                                const Text(
+                                  "Conversations",
+                                  style: TextStyle(
+                                      fontSize: 20, fontWeight: FontWeight.bold),
                                 ),
-                              )
-                            ],
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding:
-                            const EdgeInsets.only(top: 16, left: 16, right: 16),
-                        child: TextField(
-                          focusNode: viewModel.searchFocusNode,
-                          decoration: InputDecoration(
-                            hintText: "Search...",
-                            hintStyle: TextStyle(color: Colors.grey.shade600),
-                            prefixIcon: Icon(
-                              Icons.search,
-                              color: Colors.grey.shade600,
-                              size: 20,
+                                GestureDetector(
+                                  onTap: () {
+                                    viewModel.isKeyboardVisible = false;
+                                    viewModel.searchTextController.clear();
+                                    viewModel.controllerKeyboard.clear();
+                                    viewModel.setState();
+                                    viewModelChat.getChatsConversation();
+                                    homeViewModel.onItemTapped(1);
+                                    // Navigator.push(
+                                    //   context,
+                                    //   MaterialPageRoute(
+                                    //     builder: (context) => const ChatPage(chatUsers: ,),
+                                    //   ),
+                                    // );
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.only(
+                                        left: 8, right: 10, top: 5, bottom: 5),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(30),
+                                      color: Colors.pink[50],
+                                    ),
+                                    child: Row(
+                                      children: <Widget>[
+                                        Icon(
+                                          Icons.add,
+                                          color: Colors.pink,
+                                          size: 17.sp,
+                                        ),
+                                        SizedBox(
+                                          width: 2.w,
+                                        ),
+                                        const Text(
+                                          "Add New",
+                                          style: TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.bold),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                )
+                              ],
                             ),
-                            filled: true,
-                            fillColor: Colors.grey.shade100,
-                            contentPadding: const EdgeInsets.all(8),
-                            enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(20),
-                                borderSide:
-                                    BorderSide(color: Colors.grey.shade100)),
                           ),
-                          controller: viewModel.searchTextController,
-                          onChanged: (e) {
-                            viewModelChat.filterSearchResults(e);
-                          },
-                          onTap: () {
-                            viewModel.isKeyboardVisible = true;
-                            viewModel.controllerKeyboard =
-                                viewModel.searchTextController;
-                            viewModel.setState();
-                          },
                         ),
-                      ),
-                      viewModelChat.loader
-                          ? const Center(child: CircularProgressIndicator())
-                          : ListView.builder(
-                              itemCount:
-                                  viewModel.searchTextController.text.isNotEmpty
-                                      ? viewModelChat.filteredChatUsers.length
-                                      : viewModelChat.conversations.length,
-                              shrinkWrap: true,
-                              padding: const EdgeInsets.only(top: 16),
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemBuilder: (context, index) {
-                                return ConversationList(
-                                  chat: viewModel
-                                          .searchTextController.text.isNotEmpty
-                                      ? viewModelChat.filteredChatUsers[index]
-                                      : viewModelChat.conversations[index],
-                                );
-                              },
-                            )
-                    ],
-                  )),
+                        Padding(
+                          padding:
+                              const EdgeInsets.only(top: 16, left: 16, right: 16),
+                          child: TextField(
+                            focusNode: viewModel.searchFocusNode,
+                            decoration: InputDecoration(
+                              hintText: "Search...",
+                              hintStyle: TextStyle(color: Colors.grey.shade600),
+                              prefixIcon: Icon(
+                                Icons.search,
+                                color: Colors.grey.shade600,
+                                size: 20,
+                              ),
+                              filled: true,
+                              fillColor: Colors.grey.shade100,
+                              contentPadding: const EdgeInsets.all(8),
+                              enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                  borderSide:
+                                      BorderSide(color: Colors.grey.shade100)),
+                            ),
+                            controller: viewModel.searchTextController,
+                            onChanged: (e) {
+                              viewModelChat.filterSearchResults(e);
+                            },
+                            onTap: () {
+                              viewModel.isKeyboardVisible = true;
+                              viewModel.controllerKeyboard =
+                                  viewModel.searchTextController;
+                              viewModel.setState();
+                            },
+                          ),
+                        ),
+                        viewModelChat.loader
+                            ? const Center(child: CircularProgressIndicator())
+                            : ListView.builder(
+                                itemCount:
+                                    viewModel.searchTextController.text.isNotEmpty
+                                        ? viewModelChat.filteredChatUsers.length
+                                        : viewModelChat.conversations.length,
+                                shrinkWrap: true,
+                                padding: const EdgeInsets.only(top: 16),
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemBuilder: (context, index) {
+                                  return ConversationList(
+                                    chat: viewModel
+                                            .searchTextController.text.isNotEmpty
+                                        ? viewModelChat.filteredChatUsers[index]
+                                        : viewModelChat.conversations[index],
+                                  );
+                                },
+                              )
+                      ],
+                    )),
+              ),
             ),
           );
         });

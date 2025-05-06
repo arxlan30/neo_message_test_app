@@ -4,6 +4,7 @@ import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import 'package:flutter/material.dart';
 import 'package:neo_messaging_app/architecture/base_view_model.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../features/home_screen/home.dart';
 import '../models/user_model.dart';
 import '../services/api_service.dart';
@@ -13,7 +14,7 @@ class LoginViewmodel extends BaseViewModel {
   final neoIdTextController = TextEditingController();
   final pinTextController = TextEditingController();
 
-  Future<void> login() async {
+  Future<void> login({String neo_id = '', String pin = ''}) async {
     try {
       showDialog(
           context: StateService.context,
@@ -22,20 +23,32 @@ class LoginViewmodel extends BaseViewModel {
               child: CircularProgressIndicator(),
             );
           });
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+
       final response = await ApiService.sendData(
           ipAddress: '${StateService.windowsIpAddress!.trim()}:8080',
           body: {
-            'neo_id': neoIdTextController.text,
-            'pin': pinTextController.text
+            'neo_id': neoIdTextController.text.isEmpty
+                ? neo_id
+                : neoIdTextController.text,
+            'pin': pinTextController.text.isEmpty ? pin : pinTextController.text
           });
       if (response != "false") {
         StateService.pop();
         Map<String, dynamic> userMap = parseMapFromString(response);
         StateService.currentUser = User.fromJson(userMap);
 
-        log( userMap.toString());
+        log(userMap.toString());
 
         setState();
+        await prefs.setString(
+            'neo_id',
+            neoIdTextController.text.isEmpty
+                ? neo_id
+                : neoIdTextController.text);
+        await prefs.setString('pin',
+            pinTextController.text.isEmpty ? pin : pinTextController.text);
+
         StateService.pushReplacement(routeName: const HomeScreen());
       } else {
         StateService.pop();

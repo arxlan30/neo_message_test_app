@@ -391,7 +391,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     _addMessage(audioMessage);
   }
 
+  bool loader = false;
+
   void _loadMessages() async {
+    setState(() {
+      loader = true;
+    });
     final messages = await ref.read(ProviderService.chatProvider).getChats(
         widget.chatUsers.chatId,
         widget.chatUsers.participants
@@ -406,9 +411,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     // messages.shuffle();
     setState(() {
       _messages.clear();
+
       for (int i = 0; i < messages.length; i++) {
         _messages.add(messages[i].message);
       }
+      loader = false;
     });
   }
 
@@ -424,7 +431,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           viewModel.isKeyboardVisible = false;
           viewModel.setState();
         },
-        child: Chat(
+        child:
+        // loader ? const Center(child: CircularProgressIndicator()):
+        Chat(
+          loader:loader,
           messages: _messages,
           chatUsers: ChatUsers(
               name: otherParticipant.name,

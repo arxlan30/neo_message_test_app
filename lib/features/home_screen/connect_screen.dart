@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:neo_messaging_app/features/authentication/login_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../constants/app_colors.dart';
 import '../../services/api_service.dart';
 import '../../services/provider_service.dart';
@@ -53,7 +54,6 @@ class ConnectScreen extends ConsumerWidget {
                     controller: viewModel.textController,
                     hintText: 'Code',
                     obscureText: false,
-
                   ),
                   Text(
                     'Enter the code shown on your NEO Windows app.',
@@ -77,30 +77,36 @@ class ConnectScreen extends ConsumerWidget {
                               child: CircularProgressIndicator(),
                             );
                           });
-                      print("object");
                       StateService.windowsIpAddress =
                           "http://192.168.${viewModel.textController.text}";
                       try {
                         bool usbCheck = await viewModel.checkUsbDevices();
-                        print("object=======");
-                        print(usbCheck);
-                        print(StateService.windowsIpAddress);
+
                         if (usbCheck) {
                           final response =
                               await ApiService.isConnectionAvailable(
                             '${StateService.windowsIpAddress!.trim()}:8080',
                           );
-                          print(response);
-                          print("response");
 
                           if (response) {
-                            StateService.pushReplacement(
-                                routeName: LoginPage());
+                            final SharedPreferences prefs =
+                                await SharedPreferences.getInstance();
+                            String neo_id = prefs.getString('neo_id') ?? '';
+                            String pin = prefs.getString('pin') ?? '';
+
+                            if (neo_id.isNotEmpty) {
+                              context
+                                  .read(ProviderService.loginProvider)
+                                  .login(neo_id: neo_id, pin: pin);
+                            } else {
+                              StateService.pushReplacement(
+                                  routeName: LoginPage());
+                            }
                           } else {
                             StateService.pop();
 
-                            snackBar("You entering wrong code",
-                                "Error", ContentType.failure);
+                            snackBar("You entering wrong code", "Error",
+                                ContentType.failure);
                           }
                         } else {
                           StateService.pop();
