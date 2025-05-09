@@ -73,6 +73,7 @@ dependencies:
   cached_network_image: ^3.4.1
   syncfusion_flutter_pdfviewer: ^26.2.14
   usb_serial: ^0.5.2
+  just_audio: ^0.9.42
 
 
 

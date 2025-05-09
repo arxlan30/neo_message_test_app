@@ -36,7 +36,7 @@ class ConversationChatViewModel extends BaseViewModel {
       );
 
       if (response.body != "false") {
-        final List<dynamic> userJsonList = jsonDecode(response.body);
+        final List<dynamic> userJsonList = jsonDecode(response.body) ?? [];
         final conversation =
             userJsonList.map((userMap) => ChatModel.fromMap(userMap)).toList();
 

@@ -1,6 +1,10 @@
+import 'dart:io';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 
+import '../../../../services/state_service.dart';
 import '../conditional/conditional.dart';
 import 'package:neo_messaging_app/models/chat_models/preview_image.dart';
 
@@ -56,18 +60,23 @@ class ImageGallery extends StatelessWidget {
         onDismissed: (direction) => onClosePressed(),
         child: Stack(
           children: [
+            CachedNetworkImage(
+              imageUrl:
+                  "${StateService.windowsIpAddress!.trim()}:8080/media?url=${images.first.uri}",
+              fit: BoxFit.contain,
+              placeholder: (context, url) =>
+                  const Center(child: CircularProgressIndicator()),
+              errorWidget: (context, url, error) => const Icon(Icons.error),
+            ),
             PhotoViewGallery.builder(
               builder: (BuildContext context, int index) =>
                   PhotoViewGalleryPageOptions(
-                imageProvider: imageProviderBuilder != null
-                    ? imageProviderBuilder!(
-                        uri: images[index].uri,
-                        imageHeaders: imageHeaders,
-                        conditional: Conditional(),
+                imageProvider: StateService.isLocalPath(images[index].uri)
+                    ? FileImage(
+                        File(images[index].uri),
                       )
-                    : Conditional().getProvider(
-                        images[index].uri,
-                        headers: imageHeaders,
+                    : CachedNetworkImageProvider(
+                        "${StateService.windowsIpAddress!.trim()}:8080/media?url=${images[index].uri}",
                       ),
                 minScale: options.minScale,
                 maxScale: options.maxScale,

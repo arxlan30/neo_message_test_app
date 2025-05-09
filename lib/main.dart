@@ -1,19 +1,15 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
+import 'package:neo_messaging_app/test3.dart';
 import 'package:permission_handler/permission_handler.dart';
-
-import 'communication_test.dart';
-import 'features/authentication/login_screen.dart';
 import 'features/home_screen/connect_screen.dart';
 import 'features/home_screen/home.dart';
 
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const ProviderScope(child: MyApp()));
+  runApp(ProviderScope(child: MyApp32()));
 }
 
 

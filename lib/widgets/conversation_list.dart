@@ -1,14 +1,10 @@
 import 'dart:developer';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:intl/intl.dart';
 import 'package:neo_messaging_app/features/chat_app_ui/chat_main_page.dart';
-import 'package:neo_messaging_app/models/chat_models/chat_user.dart';
 import 'package:neo_messaging_app/services/provider_service.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
-
 import '../models/chat_models/chat_model.dart';
 
 class ConversationList extends StatefulWidget {
@@ -76,12 +72,45 @@ class _ConversationListState extends State<ConversationList> {
                           SizedBox(
                             height: 4.h,
                           ),
-                          Text(
-                            widget.chat.lastMessage,
-                            style: TextStyle(
-                                fontSize: 13,
-                                color: Colors.grey.shade600,
-                                fontWeight: FontWeight.bold),
+                          Row(
+                            children: [
+                              Text(
+                                widget.chat.lastMessage,
+                                style: TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.grey.shade600,
+                                    fontWeight: FontWeight.bold),
+                              ),
+                              const SizedBox(
+                                width: 10,
+                              ),
+                              widget.chat.unreadCount[
+                                          StateService.currentUser!.userId] !=
+                                      0
+                                  ? Container(
+                                      width: 20,
+                                      height: 20,
+                                      decoration: const BoxDecoration(
+                                        color: Colors.red,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          widget
+                                              .chat
+                                              .unreadCount[StateService
+                                                  .currentUser!.userId]
+                                              .toString(),
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                    )
+                                  : const SizedBox(),
+                            ],
                           ),
                         ],
                       ),
@@ -95,7 +124,7 @@ class _ConversationListState extends State<ConversationList> {
                   .read(ProviderService.conversationChatProvider)
                   .formatChatDate(widget.chat.lastMessageTimestamp),
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-            ),
+            )
           ],
         ),
       ),

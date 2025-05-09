@@ -640,6 +640,9 @@ class ChatState extends State<Chat> {
                         viewModel.isKeyboardVisible = false;
                         viewModel.setState();
                         Navigator.pop(context);
+                        context
+                            .read(ProviderService.conversationChatProvider)
+                            .getChatsConversation();
                       },
                       icon: const Icon(
                         Icons.arrow_back,

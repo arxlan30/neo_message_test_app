@@ -31,42 +31,19 @@ class VideoMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = InheritedUser
-        .of(context)
-        .user;
+    final user = InheritedUser.of(context).user;
     final color = user.id == message.author.id
-        ? InheritedChatTheme
-        .of(context)
-        .theme
-        .sentMessageDocumentIconColor
-        : InheritedChatTheme
-        .of(context)
-        .theme
-        .receivedMessageDocumentIconColor;
+        ? InheritedChatTheme.of(context).theme.sentMessageDocumentIconColor
+        : InheritedChatTheme.of(context).theme.receivedMessageDocumentIconColor;
 
     return Semantics(
-      label: InheritedL10n
-          .of(context)
-          .l10n
-          .fileButtonAccessibilityLabel,
+      label: InheritedL10n.of(context).l10n.fileButtonAccessibilityLabel,
       child: Container(
         padding: EdgeInsetsDirectional.fromSTEB(
-          InheritedChatTheme
-              .of(context)
-              .theme
-              .messageInsetsVertical,
-          InheritedChatTheme
-              .of(context)
-              .theme
-              .messageInsetsVertical,
-          InheritedChatTheme
-              .of(context)
-              .theme
-              .messageInsetsHorizontal,
-          InheritedChatTheme
-              .of(context)
-              .theme
-              .messageInsetsVertical,
+          InheritedChatTheme.of(context).theme.messageInsetsVertical,
+          InheritedChatTheme.of(context).theme.messageInsetsVertical,
+          InheritedChatTheme.of(context).theme.messageInsetsHorizontal,
+          InheritedChatTheme.of(context).theme.messageInsetsVertical,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -81,18 +58,12 @@ class VideoMessage extends StatelessWidget {
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  InheritedChatTheme
-                      .of(context)
-                      .theme
-                      .documentIcon != null
-                      ? InheritedChatTheme
-                      .of(context)
-                      .theme
-                      .documentIcon!
+                  InheritedChatTheme.of(context).theme.documentIcon != null
+                      ? InheritedChatTheme.of(context).theme.documentIcon!
                       : Icon(
-                    Icons.video_collection_sharp,
-                    color: neutral7WithOpacity,
-                  ),
+                          Icons.video_collection_sharp,
+                          color: neutral7WithOpacity,
+                        ),
                 ],
               ),
             ),
@@ -107,14 +78,12 @@ class VideoMessage extends StatelessWidget {
                     Text(
                       "Video Message",
                       style: user.id == message.author.id
-                          ? InheritedChatTheme
-                          .of(context)
-                          .theme
-                          .sentMessageBodyTextStyle
-                          : InheritedChatTheme
-                          .of(context)
-                          .theme
-                          .receivedMessageBodyTextStyle,
+                          ? InheritedChatTheme.of(context)
+                              .theme
+                              .sentMessageBodyTextStyle
+                          : InheritedChatTheme.of(context)
+                              .theme
+                              .receivedMessageBodyTextStyle,
                       textWidthBasis: TextWidthBasis.longestLine,
                     ),
                     Container(
@@ -124,14 +93,12 @@ class VideoMessage extends StatelessWidget {
                       child: Text(
                         formatBytes(message.size.truncate()),
                         style: user.id == message.author.id
-                            ? InheritedChatTheme
-                            .of(context)
-                            .theme
-                            .sentMessageCaptionTextStyle
-                            : InheritedChatTheme
-                            .of(context)
-                            .theme
-                            .receivedMessageCaptionTextStyle,
+                            ? InheritedChatTheme.of(context)
+                                .theme
+                                .sentMessageCaptionTextStyle
+                            : InheritedChatTheme.of(context)
+                                .theme
+                                .receivedMessageCaptionTextStyle,
                       ),
                     ),
                   ],
@@ -155,7 +122,7 @@ class VideoScreen extends StatefulWidget {
 }
 
 class _VideoScreenState extends State<VideoScreen> {
-  late VideoPlayerController _controller;
+  late VideoPlayerController _controller ;
 
   @override
   void initState() {
@@ -164,67 +131,70 @@ class _VideoScreenState extends State<VideoScreen> {
     super.initState();
     WidgetsFlutterBinding.ensureInitialized();
     if (StateService.isLocalPath(widget.video)) {
-      _controller = VideoPlayerController.file(File(widget
-          .video))
+
+      _controller = VideoPlayerController.file(File(widget.video))
         ..initialize().then((_) {
+          _controller.setVolume(0.0);
+
           setState(() {});
         });
       _controller.play();
     } else {
       // Add this line
       _controller = VideoPlayerController.networkUrl(Uri.parse(
-          "${StateService.windowsIpAddress!.trim()}:8080/media?url=${widget
-              .video}"))
+          "${StateService.windowsIpAddress!.trim()}:8080/media?url=${widget.video}"))
         ..initialize().then((_) {
+          _controller.setVolume(0.0);
+
           setState(() {});
         });
     }
+    _controller.play();
   }
 
-
-
-@override
-Widget build(BuildContext context) {
-  return Scaffold(
-    appBar: AppBar(
-      title: const Text("Video"),
-    ),
-    body: Center(
-      child: _controller.value.isInitialized
-          ? AspectRatio(
-        aspectRatio: _controller.value.aspectRatio,
-        child: Stack(
-          alignment: Alignment.bottomCenter,
-          children: <Widget>[
-            VideoPlayer(_controller),
-            // ClosedCaption(text: _controller.value.caption.text),
-            // _ControlsOverlay(controller: _controller),
-            VideoProgressIndicator(_controller, allowScrubbing: true),
-          ],
-        ),
-      )
-          : Container(),
-    ),
-    floatingActionButton: FloatingActionButton(
-      onPressed: () {
-        setState(() {
-          _controller.value.isPlaying
-              ? _controller.pause()
-              : _controller.play();
-        });
-      },
-      child: Icon(
-        _controller.value.isPlaying ? Icons.pause : Icons.play_arrow,
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Video"),
       ),
-    ),
-  );
-}
+      body: Center(
+        child: _controller.value.isInitialized
+            ? AspectRatio(
+                aspectRatio: _controller.value.aspectRatio,
+                child: Stack(
+                  alignment: Alignment.bottomCenter,
+                  children: <Widget>[
+                    VideoPlayer(_controller),
+                    // ClosedCaption(text: _controller.value.caption.text),
+                    // _ControlsOverlay(controller: _controller),
+                    VideoProgressIndicator(_controller, allowScrubbing: true),
+                  ],
+                ),
+              )
+            : Container(),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          setState(() {
+            _controller.value.isPlaying
+                ? _controller.pause()
+                : _controller.play();
+          });
+        },
+        child: Icon(
+          _controller.value.isPlaying ? Icons.pause : Icons.play_arrow,
+        ),
+      ),
+    );
+  }
 
-@override
-void dispose() {
-  _controller.dispose();
-  super.dispose();
-}}
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+}
 
 class _ControlsOverlay extends StatefulWidget {
   const _ControlsOverlay({required this.controller});
@@ -268,16 +238,16 @@ class _ControlsOverlayState extends State<_ControlsOverlay> {
           child: widget.controller.value.isPlaying
               ? const SizedBox.shrink()
               : const ColoredBox(
-            color: Colors.black26,
-            child: Center(
-              child: Icon(
-                Icons.play_arrow,
-                color: Colors.white,
-                size: 100.0,
-                semanticLabel: 'Play',
-              ),
-            ),
-          ),
+                  color: Colors.black26,
+                  child: Center(
+                    child: Icon(
+                      Icons.play_arrow,
+                      color: Colors.white,
+                      size: 100.0,
+                      semanticLabel: 'Play',
+                    ),
+                  ),
+                ),
         ),
         GestureDetector(
           onTap: () {
@@ -298,7 +268,7 @@ class _ControlsOverlayState extends State<_ControlsOverlay> {
             itemBuilder: (BuildContext context) {
               return <PopupMenuItem<Duration>>[
                 for (final Duration offsetDuration
-                in _ControlsOverlay._exampleCaptionOffsets)
+                    in _ControlsOverlay._exampleCaptionOffsets)
                   PopupMenuItem<Duration>(
                     value: offsetDuration,
                     child: Text('${offsetDuration.inMilliseconds}ms'),
@@ -329,7 +299,7 @@ class _ControlsOverlayState extends State<_ControlsOverlay> {
             itemBuilder: (BuildContext context) {
               return <PopupMenuItem<double>>[
                 for (final double speed
-                in _ControlsOverlay._examplePlaybackRates)
+                    in _ControlsOverlay._examplePlaybackRates)
                   PopupMenuItem<double>(
                     value: speed,
                     child: Text('${speed}x'),
