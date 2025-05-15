@@ -19,6 +19,8 @@ class ChatScreen extends ConsumerWidget {
         buildMethod: (context, ref) {
           return GestureDetector(
             onTap: (){
+              FocusScope.of(context).unfocus();
+
               viewModelChat.getChatsConversation();
             },
             child: Scaffold(
@@ -52,6 +54,8 @@ class ChatScreen extends ConsumerWidget {
                                     viewModel.setState();
                                     viewModelChat.getChatsConversation();
                                     homeViewModel.onItemTapped(1);
+                                    FocusScope.of(context).unfocus();
+
                                     // Navigator.push(
                                     //   context,
                                     //   MaterialPageRoute(

@@ -87,7 +87,7 @@ class ConnectScreen extends ConsumerWidget {
                               await ApiService.isConnectionAvailable(
                             '${StateService.windowsIpAddress!.trim()}:8080',
                           );
-
+print(response);
                           if (response) {
                             final SharedPreferences prefs =
                                 await SharedPreferences.getInstance();

@@ -25,6 +25,7 @@ class _ConversationListState extends State<ConversationList> {
     return GestureDetector(
       onTap: () {
         final viewModel = context.read(ProviderService.keyboardProvider);
+        FocusScope.of(context).unfocus();
 
         viewModel.isKeyboardVisible = false;
         try {

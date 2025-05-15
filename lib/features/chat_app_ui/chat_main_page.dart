@@ -425,31 +425,22 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         .where((e) => e.id != StateService.currentUser!.userId)
         .first;
     return Scaffold(
-      body: GestureDetector(
-        onTap: () {
-          final viewModel = context.read(ProviderService.keyboardProvider);
-          viewModel.isKeyboardVisible = false;
-          viewModel.setState();
-        },
-        child:
-        // loader ? const Center(child: CircularProgressIndicator()):
-        Chat(
-          loader:loader,
-          messages: _messages,
-          chatUsers: ChatUsers(
-              name: otherParticipant.name,
-              message: widget.chatUsers.lastMessage,
-              image: otherParticipant.image,
-              time: "Now"),
-          onVoiceSendPressed: _handleVoiceSendPressed,
-          onAttachmentPressed: _handleAttachmentPressed,
-          onMessageTap: _handleMessageTap,
-          onPreviewDataFetched: _handlePreviewDataFetched,
-          onSendPressed: _handleSendPressed,
-          showUserAvatars: true,
-          showUserNames: true,
-          user: _user(),
-        ),
+      body: Chat(
+        loader:loader,
+        messages: _messages,
+        chatUsers: ChatUsers(
+            name: otherParticipant.name,
+            message: widget.chatUsers.lastMessage,
+            image: otherParticipant.image,
+            time: "Now"),
+        onVoiceSendPressed: _handleVoiceSendPressed,
+        onAttachmentPressed: _handleAttachmentPressed,
+        onMessageTap: _handleMessageTap,
+        onPreviewDataFetched: _handlePreviewDataFetched,
+        onSendPressed: _handleSendPressed,
+        showUserAvatars: true,
+        showUserNames: true,
+        user: _user(),
       ),
     );
   }

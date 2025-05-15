@@ -9,7 +9,11 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
+import 'package:media_kit/media_kit.dart';
+import 'package:media_kit_video/media_kit_video.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
+import 'package:http/http.dart' as http;
 
 import '../../../../../services/state_service.dart';
 import '../../chat_theme.dart';
@@ -122,34 +126,68 @@ class VideoScreen extends StatefulWidget {
 }
 
 class _VideoScreenState extends State<VideoScreen> {
-  late VideoPlayerController _controller ;
+  late final Player _player;
+  late final VideoController _videoController;
+  File? _downloadedFile;
 
   @override
   void initState() {
-    print("widget.video");
-    print(widget.video);
     super.initState();
-    WidgetsFlutterBinding.ensureInitialized();
-    if (StateService.isLocalPath(widget.video)) {
+    _player = Player(configuration: const PlayerConfiguration());
+    _videoController = VideoController(_player);
+    print(
+        "${StateService.windowsIpAddress!.trim()}:8080/media?url=${widget.video.trim()}");
+    // Open video silently (no crash even without audio device)
 
-      _controller = VideoPlayerController.file(File(widget.video))
-        ..initialize().then((_) {
-          _controller.setVolume(0.0);
+    _init();
+    // _player.open(Media(isValidUrl(widget.video)
+    //     ? "${StateService.windowsIpAddress!.trim()}:8080/media?url=${widget.video}"
+    //     : File(widget.video).uri.toString()));
+  }
 
-          setState(() {});
-        });
-      _controller.play();
+  Future<void> _init() async {
+    final tempDir = await getTemporaryDirectory();
+    final filePath =
+        '${tempDir.path}/${DateTime.now().millisecondsSinceEpoch}.mp4';
+
+    final url = isValidUrl(widget.video)
+        ? "${StateService.windowsIpAddress!.trim()}:8080/media?url=${Uri.encodeComponent(widget.video)}"
+        : widget.video;
+
+    // Download if it's a URL
+    if (isValidUrl(widget.video)) {
+      try {
+        final response = await http.get(Uri.parse(
+            '${StateService.windowsIpAddress!.trim()}:8080/media?url=${Uri.encodeComponent(widget.video)}'));
+        if (response.statusCode == 200) {
+          final file = File(filePath);
+          await file.writeAsBytes(response.bodyBytes);
+          _downloadedFile = file;
+          await _player.open(Media(file.uri.toString()));
+        } else {
+          print('Failed to download video: ${response.statusCode}');
+        }
+      } catch (e) {
+        print('Download error: $e');
+      }
     } else {
-      // Add this line
-      _controller = VideoPlayerController.networkUrl(Uri.parse(
-          "${StateService.windowsIpAddress!.trim()}:8080/media?url=${widget.video}"))
-        ..initialize().then((_) {
-          _controller.setVolume(0.0);
-
-          setState(() {});
-        });
+      await _player.open(Media(File(widget.video).uri.toString()));
     }
-    _controller.play();
+  }
+
+  bool isValidUrl(String url) {
+    final uri = Uri.tryParse(url);
+    return uri != null && (uri.hasScheme && (uri.isAbsolute));
+  }
+
+  @override
+  void dispose() {
+    _player.dispose();
+    if (_downloadedFile != null && _downloadedFile!.existsSync()) {
+      _downloadedFile!.deleteSync();
+    }
+
+    super.dispose();
   }
 
   @override
@@ -159,40 +197,11 @@ class _VideoScreenState extends State<VideoScreen> {
         title: const Text("Video"),
       ),
       body: Center(
-        child: _controller.value.isInitialized
-            ? AspectRatio(
-                aspectRatio: _controller.value.aspectRatio,
-                child: Stack(
-                  alignment: Alignment.bottomCenter,
-                  children: <Widget>[
-                    VideoPlayer(_controller),
-                    // ClosedCaption(text: _controller.value.caption.text),
-                    // _ControlsOverlay(controller: _controller),
-                    VideoProgressIndicator(_controller, allowScrubbing: true),
-                  ],
-                ),
-              )
-            : Container(),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          setState(() {
-            _controller.value.isPlaying
-                ? _controller.pause()
-                : _controller.play();
-          });
-        },
-        child: Icon(
-          _controller.value.isPlaying ? Icons.pause : Icons.play_arrow,
+        child: Video(
+          controller: _videoController,
         ),
       ),
     );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
   }
 }
 

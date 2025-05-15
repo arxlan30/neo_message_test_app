@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:media_kit/media_kit.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
 import 'package:neo_messaging_app/test3.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -9,7 +10,9 @@ import 'features/home_screen/home.dart';
 
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(ProviderScope(child: MyApp32()));
+   MediaKit.ensureInitialized(); // Call this before runApp
+
+  runApp(ProviderScope(child: MyApp()));
 }
 
 class MyApp extends StatelessWidget {
