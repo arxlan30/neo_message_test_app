@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -159,6 +160,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.any,
     );
+    var random = Random();
+
     // https://file-examples.com/storage/fe45dfa76e66c6232a111c9/2017/11/file_example_MP3_700KB.mp3
     if (result != null && result.files.single.path != null) {
       final mimeType = lookupMimeType(result.files.single.path!);
@@ -169,7 +172,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             author: _user(),
             createdAt: DateTime.now().millisecondsSinceEpoch,
             id: const Uuid().v4(),
-            name: result.files.single.name,
+            name: result.files.single.name ,
             size: result.files.single.size,
             type: MessageType.image,
             uri: result.files.single.path!,
@@ -179,7 +182,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
               author: _user(),
               createdAt: DateTime.now().millisecondsSinceEpoch,
               id: const Uuid().v4(),
-              name: result.files.single.name,
+              name: result.files.single.name ,
               size: result.files.single.size,
               uri: result.files.single.path!,
               type: MessageType.video);
@@ -189,7 +192,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             createdAt: DateTime.now().millisecondsSinceEpoch,
             id: const Uuid().v4(),
             mimeType: lookupMimeType(result.files.single.path!),
-            name: result.files.single.name,
+            name: result.files.single.name ,
             size: result.files.single.size,
             uri: result.files.single.path!,
           );
@@ -257,6 +260,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
   void _handleMessageTap(BuildContext _, types.Message message) async {
     if (message is types.FileMessage) {
+
       var localPath = message.uri;
       if (message.uri.startsWith('http')) {
         try {
@@ -296,12 +300,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         }
       }
       try {
-        if (localPath.endsWith('.pdf')) {
+        if ( message.uri.endsWith('.pdf')) {
           Navigator.push(
             context,
             MaterialPageRoute(
                 builder: (context) => PdfReader(
-                      path: localPath,
+                      path: message.uri,
                     )),
           );
         } else {

@@ -18,42 +18,43 @@ class ConversationChatViewModel extends BaseViewModel {
   bool loader = false;
   List<ChatModel> filteredChatUsers = [];
 
+
   Future<void> getChatsConversation() async {
     // try {
-      loader = true;
-      setState();
+    loader = true;
+    setState();
 
-      final response = await ApiService.getOrSendChatData(
-        ipAddress: '${StateService.windowsIpAddress!.trim()}:8080',
-        body: RequestModel(
-          requestType: RequestType.get,
-          sender: ChatParticipant(
-              id: StateService.currentUser!.userId!,
-              name: StateService.currentUser!.name!,
-              image: StateService.currentUser!.image!),
-          dataType: DataType.conversation,
-        ),
-      );
+    final response = await ApiService.getOrSendChatData(
+      ipAddress: '${StateService.windowsIpAddress!.trim()}:8080',
+      body: RequestModel(
+        requestType: RequestType.get,
+        sender: ChatParticipant(
+            id: StateService.currentUser!.userId!,
+            name: StateService.currentUser!.name!,
+            image: StateService.currentUser!.image!),
+        dataType: DataType.conversation,
+      ),
+    );
 
-      if (response.body != "false") {
-        final List<dynamic> userJsonList = jsonDecode(response.body) ?? [];
-        final conversation =
-            userJsonList.map((userMap) => ChatModel.fromMap(userMap)).toList();
+    if (response.body != "false") {
+      final List<dynamic> userJsonList = jsonDecode(response.body) ?? [];
+      final conversation =
+          userJsonList.map((userMap) => ChatModel.fromMap(userMap)).toList();
 
-        final file = await ChatStorage.localFile;
-        if (await file.exists()) {
-          await ChatStorage.deleteAllChatConversations();
-          await ChatStorage.writeChatConversations(conversation);
-        } else {
-          await ChatStorage.writeChatConversations(conversation);
-        }
-        conversations = await ChatStorage.readChatConversations();
+      final file = await ChatStorage.localFile;
+      if (await file.exists()) {
+        await ChatStorage.deleteAllChatConversations();
+        await ChatStorage.writeChatConversations(conversation);
       } else {
-        conversations = [];
+        await ChatStorage.writeChatConversations(conversation);
       }
-      loader = false;
+      conversations = await ChatStorage.readChatConversations();
+    } else {
+      conversations = [];
+    }
+    loader = false;
 
-      setState();
+    setState();
     // } catch (e) {
     //   loader = false;
     //

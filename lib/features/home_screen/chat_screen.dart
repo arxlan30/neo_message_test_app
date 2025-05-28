@@ -13,12 +13,15 @@ class ChatScreen extends ConsumerWidget {
     final viewModel = ref.watch(ProviderService.keyboardProvider);
     final viewModelChat = ref.watch(ProviderService.conversationChatProvider);
     final homeViewModel = ref.watch(ProviderService.homeScreenProvider);
+    final sortedList = List.from(
+      viewModelChat.conversations,
+    )..sort((a, b) => b.lastMessageTimestamp.compareTo(a.lastMessageTimestamp));
 
     return AppParentWidget(
         viewModel: homeViewModel,
         buildMethod: (context, ref) {
           return GestureDetector(
-            onTap: (){
+            onTap: () {
               FocusScope.of(context).unfocus();
 
               viewModelChat.getChatsConversation();
@@ -44,7 +47,8 @@ class ChatScreen extends ConsumerWidget {
                                 const Text(
                                   "Conversations",
                                   style: TextStyle(
-                                      fontSize: 20, fontWeight: FontWeight.bold),
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.bold),
                                 ),
                                 GestureDetector(
                                   onTap: () {
@@ -95,8 +99,8 @@ class ChatScreen extends ConsumerWidget {
                           ),
                         ),
                         Padding(
-                          padding:
-                              const EdgeInsets.only(top: 16, left: 16, right: 16),
+                          padding: const EdgeInsets.only(
+                              top: 16, left: 16, right: 16),
                           child: TextField(
                             focusNode: viewModel.searchFocusNode,
                             decoration: InputDecoration(
@@ -130,19 +134,19 @@ class ChatScreen extends ConsumerWidget {
                         viewModelChat.loader
                             ? const Center(child: CircularProgressIndicator())
                             : ListView.builder(
-                                itemCount:
-                                    viewModel.searchTextController.text.isNotEmpty
-                                        ? viewModelChat.filteredChatUsers.length
-                                        : viewModelChat.conversations.length,
+                                itemCount: viewModel
+                                        .searchTextController.text.isNotEmpty
+                                    ? viewModelChat.filteredChatUsers.length
+                                    : sortedList.length,
                                 shrinkWrap: true,
                                 padding: const EdgeInsets.only(top: 16),
                                 physics: const NeverScrollableScrollPhysics(),
                                 itemBuilder: (context, index) {
                                   return ConversationList(
-                                    chat: viewModel
-                                            .searchTextController.text.isNotEmpty
+                                    chat: viewModel.searchTextController.text
+                                            .isNotEmpty
                                         ? viewModelChat.filteredChatUsers[index]
-                                        : viewModelChat.conversations[index],
+                                        : sortedList[index],
                                   );
                                 },
                               )

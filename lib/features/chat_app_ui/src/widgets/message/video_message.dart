@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
+import 'package:neo_messaging_app/constants/app_colors.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:video_player/video_player.dart';
 import 'package:http/http.dart' as http;
@@ -145,7 +146,12 @@ class _VideoScreenState extends State<VideoScreen> {
     //     : File(widget.video).uri.toString()));
   }
 
+  bool loader = false;
+
   Future<void> _init() async {
+    setState(() {
+      loader = true;
+    });
     final tempDir = await getTemporaryDirectory();
     final filePath =
         '${tempDir.path}/${DateTime.now().millisecondsSinceEpoch}.mp4';
@@ -159,6 +165,9 @@ class _VideoScreenState extends State<VideoScreen> {
       try {
         final response = await http.get(Uri.parse(
             '${StateService.windowsIpAddress!.trim()}:8080/media?url=${Uri.encodeComponent(widget.video)}'));
+        setState(() {
+          loader = false;
+        });
         if (response.statusCode == 200) {
           final file = File(filePath);
           await file.writeAsBytes(response.bodyBytes);
@@ -193,13 +202,16 @@ class _VideoScreenState extends State<VideoScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.black,
       appBar: AppBar(
         title: const Text("Video"),
       ),
       body: Center(
-        child: Video(
-          controller: _videoController,
-        ),
+        child: loader
+            ? const CircularProgressIndicator()
+            : Video(
+                controller: _videoController,
+              ),
       ),
     );
   }

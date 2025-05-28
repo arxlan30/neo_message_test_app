@@ -2,8 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
+import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 
 import '../models/request_model.dart';
+import '../widgets/snack_bar.dart';
 
 class ApiService {
   ApiService._();
@@ -12,27 +14,26 @@ class ApiService {
 
   static Future<String> sendData(
       {required String ipAddress, required Map body}) async {
-    print("object");
-    print(ipAddress);
     final response = await http.post(
       Uri.parse('$ipAddress/send'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode(body),
     );
-    print(response.statusCode);
     return response.body;
   }
+
   static Future<bool> isConnectionAvailable(String ipAddress) async {
     try {
       final uri = Uri.parse(ipAddress);
-      final socket = await Socket.connect(uri.host, uri.port, timeout: Duration(seconds: 2));
+      final socket = await Socket.connect(uri.host, uri.port,
+          timeout: Duration(seconds: 2));
       socket.destroy();
       return true;
     } catch (e) {
-      print('Connection check failed: $e');
       return false;
     }
   }
+
   static Future<http.Response> getOrSendChatData(
       {required String ipAddress, required RequestModel body}) async {
     final response = await http.post(
@@ -47,34 +48,39 @@ class ApiService {
       {required String ipAddress,
       required RequestModel body,
       required File file}) async {
-    var request = http.MultipartRequest(
-      'POST',
-      Uri.parse('$ipAddress/uploadChat'),
-    );
+    try {
+      var request = http.MultipartRequest(
+        'POST',
+        Uri.parse('$ipAddress/uploadChat'),
+      );
 
-    final mimeType = getMimeType(file.path)?.split('/');
-    final fileMimeType = MediaType(mimeType![0], mimeType[1]);
+      final mimeType = getMimeType(file.path)?.split('/');
+      final fileMimeType = MediaType(mimeType![0], mimeType[1]);
 
-    // Add the file
-    request.files.add(
-      await http.MultipartFile.fromPath(
-        'file',
-        file.path,
-        contentType: fileMimeType,
-      ),
-    );
+      // Add the file
+      request.files.add(
+        await http.MultipartFile.fromPath(
+          'file',
+          file.path,
+          contentType: fileMimeType,
+        ),
+      );
 
-    // Add the JSON data as a part of the multipart request
-    request.files.add(
-      http.MultipartFile.fromString(
-        'data',
-        jsonEncode(body.toJson()),
-        filename: 'data.json',
-        contentType: MediaType('application', 'json'),
-      ),
-    );
-    var response = await request.send();
-    print(response.statusCode);
+      // Add the JSON data as a part of the multipart request
+      request.files.add(
+        http.MultipartFile.fromString(
+          'data',
+          jsonEncode(body.toJson()),
+          filename: 'data.json',
+          contentType: MediaType('application', 'json'),
+        ),
+      );
+      var response = await request.send();
+      print(response.statusCode);
+    } catch (e) {
+      snackBar("Error occurred try again & check your connection", "Error",
+          ContentType.failure);
+    }
   }
 
   static String? getMimeType(String filePath) {
