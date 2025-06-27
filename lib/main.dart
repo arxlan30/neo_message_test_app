@@ -32,7 +32,6 @@ class MyApp extends StatelessWidget {
             debugShowCheckedModeBanner: false,
             title: 'Neo Messaging App',
             theme: ThemeData(
-
               /// Color scheme.
               colorScheme: ColorScheme.fromSeed(
                 seedColor: const Color.fromARGB(255, 107, 185, 249),
