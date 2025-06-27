@@ -1,11 +1,8 @@
-import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
-import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 import 'package:flutter_chat_types/flutter_chat_types.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,10 +20,7 @@ import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:uuid/uuid.dart';
-import 'package:path/path.dart' as p;
-
 import '../../models/chat_models/chat_model.dart';
-import '../../test2.dart';
 
 class ChatPage extends ConsumerStatefulWidget {
   final ChatModel chatUsers;
@@ -413,8 +407,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     //     .map((e) => types.Message.fromJson(e))
     //     .toList();
     // messages.shuffle();
+
     setState(() {
+
       _messages.clear();
+      // messages.sort((a, b) => b.timestamp.compareTo(a.timestamp));
 
       for (int i = 0; i < messages.length; i++) {
         _messages.add(messages[i].message);

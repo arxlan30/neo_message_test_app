@@ -48,7 +48,7 @@ class ApiService {
       {required String ipAddress,
       required RequestModel body,
       required File file}) async {
-    try {
+    // try {
       var request = http.MultipartRequest(
         'POST',
         Uri.parse('$ipAddress/uploadChat'),
@@ -77,10 +77,15 @@ class ApiService {
       );
       var response = await request.send();
       print(response.statusCode);
-    } catch (e) {
-      snackBar("Error occurred try again & check your connection", "Error",
-          ContentType.failure);
-    }
+      if(response.statusCode == 500){
+        snackBar("Error occurred try again & check your connection", "Error",
+            ContentType.failure);
+      }
+      print(response.statusCode);
+    // } catch (e) {
+    //   snackBar("Error occurred try again & check your connection", "Error",
+    //       ContentType.failure);
+    // }
   }
 
   static String? getMimeType(String filePath) {

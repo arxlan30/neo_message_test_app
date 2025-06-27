@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:media_kit/media_kit.dart';
@@ -11,7 +12,7 @@ import 'features/home_screen/home.dart';
 void main() async{
   WidgetsFlutterBinding.ensureInitialized();
    MediaKit.ensureInitialized(); // Call this before runApp
-
+  // SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   runApp(ProviderScope(child: MyApp()));
 }
 
@@ -122,7 +123,7 @@ class MyApp extends StatelessWidget {
                 backgroundColor: Color.fromARGB(255, 80, 134, 161),
               ),
             ),
-            home: ConnectScreen(),
+            home:ConnectScreen(),
             navigatorKey: StateService.navigatorKey,
           );
         });

@@ -5,18 +5,16 @@ import 'package:neo_messaging_app/architecture/app_parent_widget.dart';
 import 'package:neo_messaging_app/services/provider_service.dart';
 import 'package:neo_messaging_app/widgets/conversation_list.dart';
 
-import '../../models/chat_models/chat_model.dart';
-
 class ChatScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final viewModel = ref.watch(ProviderService.keyboardProvider);
     final viewModelChat = ref.watch(ProviderService.conversationChatProvider);
     final homeViewModel = ref.watch(ProviderService.homeScreenProvider);
+
     final sortedList = List.from(
       viewModelChat.conversations,
-    )..sort((a, b) => b.lastMessageTimestamp.compareTo(a.lastMessageTimestamp));
-
+    )..sort((a, b) => b.lastMessageTimestamp.toDate().compareTo(a.lastMessageTimestamp.toDate()));
     return AppParentWidget(
         viewModel: homeViewModel,
         buildMethod: (context, ref) {

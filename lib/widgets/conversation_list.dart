@@ -1,10 +1,12 @@
 import 'dart:developer';
+import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:neo_messaging_app/features/chat_app_ui/chat_main_page.dart';
 import 'package:neo_messaging_app/services/provider_service.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
+import 'package:neo_messaging_app/widgets/snack_bar.dart';
 import '../models/chat_models/chat_model.dart';
 
 class ConversationList extends StatefulWidget {
@@ -52,11 +54,30 @@ class _ConversationListState extends State<ConversationList> {
             Expanded(
               child: Row(
                 children: <Widget>[
-                  CircleAvatar(
-                    backgroundImage: CachedNetworkImageProvider(
-                        "${StateService.windowsIpAddress!.trim()}:8080/media?url=${otherParticipant.image.trim()}"),
-                    maxRadius: 25.r,
+                  ClipOval(
+                    child: CachedNetworkImage(
+                      imageUrl:
+                      "${StateService.windowsIpAddress!.trim()}:8080/media?url=${otherParticipant.image.trim()}",
+                      width: 40.r,
+                      height: 40.r,
+                      fit: BoxFit.cover,
+                      placeholder: (context, url) => CircularProgressIndicator(), // optional
+                      errorWidget: (context, urlurl, error) {
+                        print("object===");
+                        print(error);
+                        print(urlurl);
+                        print("object===");
+                        snackBar(error.toString(), "Error", ContentType.failure);
+
+                        return Icon(Icons.error); // or fallback avatar
+                      },
+                    ),
                   ),
+                  // CircleAvatar(
+                  //   backgroundImage: CachedNetworkImageProvider(
+                  //       "${StateService.windowsIpAddress!.trim()}:8080/media?url=${otherParticipant.image.trim()}"),
+                  //   maxRadius: 25.r,
+                  // ),
                   SizedBox(
                     width: 14.w,
                   ),
