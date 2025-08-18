@@ -129,9 +129,10 @@ class ChatScreen extends ConsumerWidget {
                             },
                           ),
                         ),
-                        viewModelChat.loader
-                            ? const Center(child: CircularProgressIndicator())
-                            : ListView.builder(
+                        // viewModelChat.loader
+                        //     ? const Center(child: CircularProgressIndicator())
+                        //     :
+                        ListView.builder(
                                 itemCount: viewModel
                                         .searchTextController.text.isNotEmpty
                                     ? viewModelChat.filteredChatUsers.length

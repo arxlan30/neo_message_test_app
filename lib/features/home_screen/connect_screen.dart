@@ -13,16 +13,77 @@ import '../../widgets/auth_text_field.dart';
 import '../../widgets/buttons.dart';
 import '../../widgets/snack_bar.dart';
 
-class ConnectScreen extends ConsumerWidget {
+class ConnectScreen extends ConsumerStatefulWidget {
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ConnectScreen> createState() => _ConnectScreenState();
+}
+
+class _ConnectScreenState extends ConsumerState<ConnectScreen> {
+  @override
+  void initState() {
+    checkCode();
+    super.initState();
+  }
+
+  bool loading = false;
+
+  Future<void> checkCode() async {
+    loading = true;
+    setState(() {});
+
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+
+    String conectCode = prefs.getString('conectCode') ?? '';
+
+    StateService.windowsIpAddress = "http://192.168.${conectCode}";
+    try {
+      bool usbCheck =
+          await ref.read(ProviderService.connectionProvider).checkUsbDevices();
+
+      if (usbCheck) {
+        final response = await ApiService.isConnectionAvailable(
+          '${StateService.windowsIpAddress!.trim()}:8080',
+        );
+        print(response);
+        if (response) {
+          String neo_id = prefs.getString('neo_id') ?? '';
+          String pin = prefs.getString('pin') ?? '';
+
+          if (neo_id.isNotEmpty) {
+            context
+                .read(ProviderService.loginProvider)
+                .login(neo_id: neo_id, pin: pin);
+          } else {
+            StateService.pushReplacement(routeName: LoginPage());
+          }
+        } else {
+          loading = false;
+          setState(() {});
+        }
+      } else {
+        loading = false;
+        setState(() {});
+
+        snackBar("Connect your NEO device with windows app", "Error",
+            ContentType.failure);
+      }
+    } catch (e) {
+      loading = false;
+      setState(() {});
+    }
+  }
+
+  @override
+  Widget build(
+    BuildContext context,
+  ) {
     final viewModel = ref.watch(ProviderService.connectionProvider);
 
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 243, 243, 243),
       resizeToAvoidBottomInset: true,
       body: SafeArea(
-        child: Center(
+        child: loading ? Center(child: CircularProgressIndicator()): Center(
           child: SingleChildScrollView(
             child: Padding(
               padding: const EdgeInsets.all(8.0),
@@ -87,12 +148,14 @@ class ConnectScreen extends ConsumerWidget {
                               await ApiService.isConnectionAvailable(
                             '${StateService.windowsIpAddress!.trim()}:8080',
                           );
-print(response);
+                          print(response);
                           if (response) {
                             final SharedPreferences prefs =
                                 await SharedPreferences.getInstance();
                             String neo_id = prefs.getString('neo_id') ?? '';
                             String pin = prefs.getString('pin') ?? '';
+                            prefs.setString(
+                                'conectCode', viewModel.textController.text);
 
                             if (neo_id.isNotEmpty) {
                               context

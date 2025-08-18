@@ -5,7 +5,6 @@ import 'package:flutter_parsed_text/flutter_parsed_text.dart';
 import 'package:neo_messaging_app/models/chat_models/pattern_style.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-
 MatchText mailToMatcher({
   final TextStyle? style,
 }) =>

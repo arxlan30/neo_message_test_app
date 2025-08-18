@@ -16,10 +16,12 @@ import 'package:neo_messaging_app/models/chat_models/chat_user.dart';
 import 'package:neo_messaging_app/models/chat_models/message_model.dart';
 import 'package:neo_messaging_app/services/provider_service.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
+import 'package:neo_messaging_app/test3.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:uuid/uuid.dart';
+import 'package:video_player/video_player.dart';
 import '../../models/chat_models/chat_model.dart';
 
 class ChatPage extends ConsumerStatefulWidget {
@@ -154,48 +156,55 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final result = await FilePicker.platform.pickFiles(
       type: FileType.any,
     );
-    var random = Random();
-
-    // https://file-examples.com/storage/fe45dfa76e66c6232a111c9/2017/11/file_example_MP3_700KB.mp3
     if (result != null && result.files.single.path != null) {
-      final mimeType = lookupMimeType(result.files.single.path!);
-      var message;
-      if (mimeType != null) {
-        if (mimeType.startsWith('image/')) {
-          message = types.ImageMessage(
-            author: _user(),
-            createdAt: DateTime.now().millisecondsSinceEpoch,
-            id: const Uuid().v4(),
-            name: result.files.single.name ,
-            size: result.files.single.size,
-            type: MessageType.image,
-            uri: result.files.single.path!,
-          );
-        } else if (mimeType.startsWith('video/')) {
-          message = types.VideoMessage(
+      bool shouldSend = await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => FilePickerPreviewScreen(
+              selectedFile: File(result.files.single.path!)),
+        ),
+      );
+      print(shouldSend);
+      if (shouldSend) {
+        final mimeType = lookupMimeType(result.files.single.path!);
+        var message;
+        if (mimeType != null) {
+          if (mimeType.startsWith('image/')) {
+            message = types.ImageMessage(
               author: _user(),
               createdAt: DateTime.now().millisecondsSinceEpoch,
               id: const Uuid().v4(),
-              name: result.files.single.name ,
+              name: result.files.single.name,
+              size: result.files.single.size,
+              type: MessageType.image,
+              uri: result.files.single.path!,
+            );
+          } else if (mimeType.startsWith('video/')) {
+            message = types.VideoMessage(
+                author: _user(),
+                createdAt: DateTime.now().millisecondsSinceEpoch,
+                id: const Uuid().v4(),
+                name: result.files.single.name,
+                size: result.files.single.size,
+                uri: result.files.single.path!,
+                type: MessageType.video);
+          } else {
+            message = types.FileMessage(
+              author: _user(),
+              createdAt: DateTime.now().millisecondsSinceEpoch,
+              id: const Uuid().v4(),
+              mimeType: lookupMimeType(result.files.single.path!),
+              name: result.files.single.name,
               size: result.files.single.size,
               uri: result.files.single.path!,
-              type: MessageType.video);
+            );
+          }
         } else {
-          message = types.FileMessage(
-            author: _user(),
-            createdAt: DateTime.now().millisecondsSinceEpoch,
-            id: const Uuid().v4(),
-            mimeType: lookupMimeType(result.files.single.path!),
-            name: result.files.single.name ,
-            size: result.files.single.size,
-            uri: result.files.single.path!,
-          );
+          print('Could not detect file type.');
         }
-      } else {
-        print('Could not detect file type.');
-      }
 
-      _addMessage(message);
+        _addMessage(message);
+      }
     }
   }
 
@@ -207,26 +216,35 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     );
 
     if (result != null) {
-      final bytes = await result.readAsBytes();
-      final image = await decodeImageFromList(bytes);
-
-      final message = types.ImageMessage(
-        author: _user(),
-        createdAt: DateTime.now().millisecondsSinceEpoch,
-        height: image.height.toDouble(),
-        id: const Uuid().v4(),
-        name: result.name,
-        size: bytes.length,
-        uri: result.path,
-        width: image.width.toDouble(),
+      bool shouldSend = await Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (_) => FilePickerPreviewScreen(
+                  selectedFile: File(result.path),
+                )),
       );
+      if (shouldSend) {
+        final bytes = await result.readAsBytes();
+        final image = await decodeImageFromList(bytes);
 
-      // String encryptionKey = 'my32charactersupersecurekey!';
-      //
-      // String encryptedFilePath =    await encryptFile(File(result!.path), encryptionKey);
-      // String decryptedFilePath = await decryptFile(File(encryptedFilePath), encryptionKey);
+        final message = types.ImageMessage(
+          author: _user(),
+          createdAt: DateTime.now().millisecondsSinceEpoch,
+          height: image.height.toDouble(),
+          id: const Uuid().v4(),
+          name: result.name,
+          size: bytes.length,
+          uri: result.path,
+          width: image.width.toDouble(),
+        );
 
-      _addMessage(message);
+        // String encryptionKey = 'my32charactersupersecurekey!';
+        //
+        // String encryptedFilePath =    await encryptFile(File(result!.path), encryptionKey);
+        // String decryptedFilePath = await decryptFile(File(encryptedFilePath), encryptionKey);
+
+        _addMessage(message);
+      }
     }
   }
 
@@ -234,27 +252,34 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final result = await ImagePicker().pickVideo(
       source: ImageSource.gallery,
     );
-
     if (result != null) {
-      final bytes = await result.readAsBytes();
-      // final image = await decodeImageFromList(bytes);
+      bool shouldSend = await Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (_) => FilePickerPreviewScreen(
+                  selectedFile: File(result.path),
+                )),
+      );
+      if (shouldSend) {
+        final bytes = await result.readAsBytes();
+        // final image = await decodeImageFromList(bytes);
 
-      final message = types.VideoMessage(
-          author: _user(),
-          createdAt: DateTime.now().millisecondsSinceEpoch,
-          id: const Uuid().v4(),
-          name: result.name,
-          size: bytes.length,
-          uri: result.path,
-          type: MessageType.video);
+        final message = types.VideoMessage(
+            author: _user(),
+            createdAt: DateTime.now().millisecondsSinceEpoch,
+            id: const Uuid().v4(),
+            name: result.name,
+            size: bytes.length,
+            uri: result.path,
+            type: MessageType.video);
 
-      _addMessage(message);
+        _addMessage(message);
+      }
     }
   }
 
   void _handleMessageTap(BuildContext _, types.Message message) async {
     if (message is types.FileMessage) {
-
       var localPath = message.uri;
       if (message.uri.startsWith('http')) {
         try {
@@ -294,7 +319,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         }
       }
       try {
-        if ( message.uri.endsWith('.pdf')) {
+        if (message.uri.endsWith('.pdf')) {
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -409,7 +434,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     // messages.shuffle();
 
     setState(() {
-
       _messages.clear();
       // messages.sort((a, b) => b.timestamp.compareTo(a.timestamp));
 
@@ -427,7 +451,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         .first;
     return Scaffold(
       body: Chat(
-        loader:loader,
+        loader: loader,
         messages: _messages,
         chatUsers: ChatUsers(
             name: otherParticipant.name,

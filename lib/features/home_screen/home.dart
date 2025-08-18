@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:neo_messaging_app/features/authentication/login_screen.dart';
@@ -14,14 +16,24 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  Timer? _timer;
+
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context
-          .read(ProviderService.conversationChatProvider)
-          .getChatsConversation();
+      _timer = Timer.periodic(const Duration(seconds: 3), (_) {
+        context
+            .read(ProviderService.conversationChatProvider)
+            .getChatsConversation();
+      });
     });
     super.initState();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel(); // stop timer when leaving screen
+    super.dispose();
   }
 
   @override
