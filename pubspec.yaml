@@ -76,6 +76,7 @@ dependencies:
   media_kit: ^1.1.9
   media_kit_video: ^1.1.9
   media_kit_libs_video: ^1.0.4
+  flutter_local_notifications: ^17.2.1
 
 
 #  flutter_sound: ^9.28.0

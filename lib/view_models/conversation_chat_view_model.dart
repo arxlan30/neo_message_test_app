@@ -5,6 +5,7 @@ import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
 import 'package:neo_messaging_app/architecture/base_view_model.dart';
+import 'package:neo_messaging_app/services/local_notifications.dart';
 import 'package:neo_messaging_app/services/local_storage.dart';
 
 import '../models/chat_models/chat_model.dart';
@@ -17,7 +18,6 @@ class ConversationChatViewModel extends BaseViewModel {
   List<ChatModel> conversations = [];
   bool loader = false;
   List<ChatModel> filteredChatUsers = [];
-
 
   Future<void> getChatsConversation() async {
     // try {
@@ -49,6 +49,15 @@ class ConversationChatViewModel extends BaseViewModel {
         await ChatStorage.writeChatConversations(conversation);
       }
       conversations = await ChatStorage.readChatConversations();
+
+      if (conversation.isNotEmpty) {
+        if (conversation[0].unreadCount[StateService.currentUser!.userId]! >
+            0) {
+          print("ob2ject");
+
+          await LocalNotification.instance.showNotification("test", "test");
+        }
+      }
     } else {
       conversations = [];
     }

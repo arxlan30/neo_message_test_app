@@ -3,14 +3,17 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:media_kit/media_kit.dart';
+import 'package:neo_messaging_app/services/local_notifications.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'features/home_screen/connect_screen.dart';
 import 'features/home_screen/home.dart';
 
-void main() async{
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-   MediaKit.ensureInitialized(); // Call this before runApp
+  await LocalNotification.instance.init();
+  await LocalNotification.instance.requestNotificationPermission();
+  MediaKit.ensureInitialized(); // Call this before runApp
   // SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   runApp(const ProviderScope(child: MyApp()));
 }
@@ -69,11 +72,11 @@ class MyApp extends StatelessWidget {
               /// ListTile theme.
               listTileTheme: const ListTileThemeData(
                 contentPadding:
-                EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+                    EdgeInsets.symmetric(horizontal: 8, vertical: 0),
                 horizontalTitleGap: 8,
                 dense: true,
                 subtitleTextStyle:
-                TextStyle(color: Colors.black54, fontSize: 5),
+                    TextStyle(color: Colors.black54, fontSize: 5),
               ),
 
               /// Icon theme.
@@ -121,7 +124,7 @@ class MyApp extends StatelessWidget {
                 backgroundColor: Color.fromARGB(255, 80, 134, 161),
               ),
             ),
-            home:ConnectScreen(),
+            home: ConnectScreen(),
             navigatorKey: StateService.navigatorKey,
           );
         });

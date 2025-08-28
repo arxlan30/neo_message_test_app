@@ -63,10 +63,7 @@ class _ConversationListState extends State<ConversationList> {
                       fit: BoxFit.cover,
                       placeholder: (context, url) => CircularProgressIndicator(), // optional
                       errorWidget: (context, urlurl, error) {
-                        print("object===");
-                        print(error);
-                        print(urlurl);
-                        print("object===");
+
                         snackBar(error.toString(), "Error", ContentType.failure);
 
                         return Icon(Icons.error); // or fallback avatar

@@ -21,6 +21,9 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      context
+          .read(ProviderService.conversationChatProvider)
+          .getChatsConversation();
       _timer = Timer.periodic(const Duration(seconds: 3), (_) {
         context
             .read(ProviderService.conversationChatProvider)
