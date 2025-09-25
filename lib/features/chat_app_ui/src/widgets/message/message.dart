@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 import 'package:neo_messaging_app/features/chat_app_ui/src/widgets/message/video_message.dart';
 import 'package:visibility_detector/visibility_detector.dart';
-
 import '../../../../../models/chat_models/bubble_rtl_alignment.dart';
 import '../../../../../models/chat_models/emoji_enlargement_behavior.dart';
 import '../../chat_theme.dart';

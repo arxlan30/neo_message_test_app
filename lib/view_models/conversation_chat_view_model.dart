@@ -50,14 +50,14 @@ class ConversationChatViewModel extends BaseViewModel {
       }
       conversations = await ChatStorage.readChatConversations();
 
-      if (conversation.isNotEmpty) {
-        if (conversation[0].unreadCount[StateService.currentUser!.userId]! >
-            0) {
-          print("ob2ject");
-
-          await LocalNotification.instance.showNotification("test", "test");
-        }
-      }
+      // if (conversation.isNotEmpty) {
+      //   if (conversation[0].unreadCount[StateService.currentUser!.userId]! >
+      //       0) {
+      //     print("ob2ject");
+      //
+      //     await LocalNotification.instance.showNotification("test", "test");
+      //   }
+      // }
     } else {
       conversations = [];
     }

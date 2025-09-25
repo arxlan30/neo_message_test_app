@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 import 'package:flutter_chat_types/flutter_chat_types.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +12,7 @@ import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:mime/mime.dart';
 import 'package:neo_messaging_app/features/chat_app_ui/src/widgets/chat.dart';
+import 'package:neo_messaging_app/features/chat_app_ui/src/widgets/file_picker_screen.dart';
 import 'package:neo_messaging_app/features/chat_app_ui/src/widgets/message/pdf_reader.dart';
 import 'package:neo_messaging_app/features/chat_app_ui/src/widgets/message/video_message.dart';
 import 'package:neo_messaging_app/models/chat_models/chat_user.dart';
@@ -44,10 +47,24 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     );
   }
 
+  Timer? _timer;
+
   @override
   void initState() {
     super.initState();
-    _loadMessages();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadMessages();
+
+      _timer = Timer.periodic(const Duration(seconds: 3), (_) {
+        _loadBackgroundMessages();
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel(); // cancel background polling when screen closes
+    super.dispose();
   }
 
   Future<void> _addMessage(types.Message message) async {
@@ -164,7 +181,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
               selectedFile: File(result.files.single.path!)),
         ),
       );
-      print(shouldSend);
       if (shouldSend) {
         final mimeType = lookupMimeType(result.files.single.path!);
         var message;
@@ -443,6 +459,43 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       loader = false;
     });
   }
+
+  void _loadBackgroundMessages() async {
+    final messages = await ref.read(ProviderService.chatProvider).getChats(
+        widget.chatUsers.chatId,
+        widget.chatUsers.participants
+            .where((e) => e.id != StateService.currentUser!.userId)
+            .first);
+
+    // final response = await rootBundle.loadString('assets/messages.json');
+    //
+    // final messages = (jsonDecode(response) as List)
+    //     .map((e) => types.Message.fromJson(e))
+    //     .toList();
+    // messages.shuffle();
+    if (!mounted) return; // widget disposed, skip setState
+
+    setState(() {
+      // _messages.clear();
+      // messages.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+      final existingIds = _messages.map((m) => m.id).toSet();
+      for (final msg in messages) {
+        final newMsg = msg.message;
+        if (!existingIds.contains(newMsg.id)) {
+          _messages.insert(0, newMsg);
+
+          // ✅ Vibrate only if this message is from the OTHER participant
+          // if (newMsg.author.id != StateService.currentUser!.userId) {
+          //   _triggerVibration();
+          // }
+        }
+      }
+    });
+  }
+
+  // Future<void> _triggerVibration() async {
+  //   HapticFeedback.vibrate(); // fallback
+  // }
 
   @override
   Widget build(BuildContext context) {
