@@ -77,12 +77,18 @@ dependencies:
   media_kit_video: ^1.1.9
   media_kit_libs_video: ^1.0.4
   flutter_local_notifications: ^17.2.1
-
+  flutter_file_dialog: ^3.0.2
 
 #  flutter_sound: ^9.28.0
 #  just_audio: ^0.9.46
 
 
+#test of battery
+
+  wakelock_plus: 1.2.11
+  battery_plus: ^6.2.3
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
 
 
 

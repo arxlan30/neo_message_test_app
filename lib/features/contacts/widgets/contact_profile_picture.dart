@@ -1,7 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:neo_messaging_app/models/contact_model/database/contact_database.dart';
-
 import '../../../models/user_model.dart';
 import '../../../services/state_service.dart';
 

@@ -27,7 +27,6 @@ class _AndroidHomePageState extends State<AndroidHomePage> {
     final String = await ApiService.sendData(
         ipAddress: 'http://192.168.215.225:8080',
         body: {'neo_id': "arsajhBuK4", 'pin': "12345"});
-    print(String);
 
   }
 

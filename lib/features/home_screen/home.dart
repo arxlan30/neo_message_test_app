@@ -1,10 +1,6 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:neo_messaging_app/features/authentication/login_screen.dart';
-import 'package:neo_messaging_app/features/home_screen/chat_screen.dart';
-import 'package:neo_messaging_app/features/keyboard/virtual_keyboard_custom_layout_onex.dart';
 import 'package:neo_messaging_app/services/provider_service.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
 
