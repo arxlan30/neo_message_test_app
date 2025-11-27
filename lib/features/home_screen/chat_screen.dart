@@ -1,9 +1,16 @@
+import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:neo_messaging_app/architecture/app_parent_widget.dart';
+import 'package:neo_messaging_app/services/api_service.dart';
 import 'package:neo_messaging_app/services/provider_service.dart';
 import 'package:neo_messaging_app/widgets/conversation_list.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../services/state_service.dart';
+import '../../widgets/pop_up_connection.dart';
+import '../../widgets/snack_bar.dart';
 
 class ChatScreen extends ConsumerWidget {
   @override
@@ -14,7 +21,9 @@ class ChatScreen extends ConsumerWidget {
 
     final sortedList = List.from(
       viewModelChat.conversations,
-    )..sort((a, b) => b.lastMessageTimestamp.toDate().compareTo(a.lastMessageTimestamp.toDate()));
+    )..sort((a, b) => b.lastMessageTimestamp
+        .toDate()
+        .compareTo(a.lastMessageTimestamp.toDate()));
     return AppParentWidget(
         viewModel: homeViewModel,
         buildMethod: (context, ref) {
@@ -22,9 +31,86 @@ class ChatScreen extends ConsumerWidget {
             onTap: () {
               FocusScope.of(context).unfocus();
 
-              viewModelChat.getChatsConversation();
+              viewModelChat.getChatsConversation(context);
             },
             child: Scaffold(
+              floatingActionButton: !viewModelChat.usbCheck ||
+                      !viewModelChat.connectionResponse
+                  ? FloatingActionButton.extended(
+                      onPressed: () {
+                        showNeoCodeDialog(context, (code) async {
+                          StateService.windowsIpAddress =
+                              "http://192.168.$code";
+                          try {
+                            if (viewModelChat.usbCheck) {
+                              final response =
+                                  await ApiService.isConnectionAvailable(
+                                '${StateService.windowsIpAddress!.trim()}:8080',
+                              );
+
+                              if (response == false) {
+                                final response =
+                                    await ApiService.isConnectionAvailable(
+                                  'http://10.13.$code:8080',
+                                );
+                                if (response) {
+                                  StateService.windowsIpAddress = StateService
+                                      .windowsIpAddress2 = "http://10.13.$code";
+
+                                  viewModelChat.connectionResponse = true;
+                                  snackBar("Connection Resumed Successfully",
+                                      "Success", ContentType.success);
+                                } else {
+                                  StateService.pop();
+
+                                  snackBar("You entering wrong code", "Error",
+                                      ContentType.failure);
+                                }
+                              } else {
+                                if (response) {
+                                  viewModelChat.connectionResponse = true;
+                                  snackBar("Connection Resumed Successfully",
+                                      "Success", ContentType.success);
+                                } else {
+                                  StateService.pop();
+
+                                  snackBar("You entering wrong code", "Error",
+                                      ContentType.failure);
+                                }
+                              }
+                            } else {
+                              StateService.pop();
+
+                              snackBar(
+                                  "Connect your NEO device with windows app",
+                                  "Error",
+                                  ContentType.failure);
+                            }
+                          } catch (e) {
+                            StateService.pop();
+                          }
+                        });
+                        viewModelChat.setState();
+                      },
+                      label: const Text(
+                        "Connect",
+                        style: TextStyle(
+                          color: Colors.white, // White text
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      icon: const Icon(
+                        Icons.cable,
+                        color: Colors.white, // White icon
+                      ),
+                      backgroundColor: Colors.red,
+                      // Red background
+                      shape: RoundedRectangleBorder(
+                        borderRadius:
+                            BorderRadius.circular(30), // Rounded (pill-shaped)
+                      ),
+                    )
+                  : const SizedBox(),
               body: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 child: GestureDetector(
@@ -54,7 +140,7 @@ class ChatScreen extends ConsumerWidget {
                                     viewModel.searchTextController.clear();
                                     viewModel.controllerKeyboard.clear();
                                     viewModel.setState();
-                                    viewModelChat.getChatsConversation();
+                                    viewModelChat.getChatsConversation(context);
                                     homeViewModel.onItemTapped(1);
                                     FocusScope.of(context).unfocus();
 
@@ -133,22 +219,22 @@ class ChatScreen extends ConsumerWidget {
                         //     ? const Center(child: CircularProgressIndicator())
                         //     :
                         ListView.builder(
-                                itemCount: viewModel
-                                        .searchTextController.text.isNotEmpty
-                                    ? viewModelChat.filteredChatUsers.length
-                                    : sortedList.length,
-                                shrinkWrap: true,
-                                padding: const EdgeInsets.only(top: 16),
-                                physics: const NeverScrollableScrollPhysics(),
-                                itemBuilder: (context, index) {
-                                  return ConversationList(
-                                    chat: viewModel.searchTextController.text
-                                            .isNotEmpty
-                                        ? viewModelChat.filteredChatUsers[index]
-                                        : sortedList[index],
-                                  );
-                                },
-                              )
+                          itemCount:
+                              viewModel.searchTextController.text.isNotEmpty
+                                  ? viewModelChat.filteredChatUsers.length
+                                  : sortedList.length,
+                          shrinkWrap: true,
+                          padding: const EdgeInsets.only(top: 16),
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemBuilder: (context, index) {
+                            return ConversationList(
+                              chat:
+                                  viewModel.searchTextController.text.isNotEmpty
+                                      ? viewModelChat.filteredChatUsers[index]
+                                      : sortedList[index],
+                            );
+                          },
+                        )
                       ],
                     )),
               ),

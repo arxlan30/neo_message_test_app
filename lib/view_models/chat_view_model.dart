@@ -47,8 +47,8 @@ class ChatViewModel extends BaseViewModel {
       }
     } catch (e) {
       log(e.toString());
-      snackBar("Error occurred try again & check your connection", "Error",
-          ContentType.failure);
+      // snackBar("Error occurred try again & check your connection", "Error",
+      //     ContentType.failure);
       return []; // Return empty list on error
     }
   }

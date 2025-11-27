@@ -4,26 +4,32 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:neo_messaging_app/services/provider_service.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends ConsumerStatefulWidget  {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen> {
   Timer? _timer;
 
   @override
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context
+      ref
           .read(ProviderService.conversationChatProvider)
-          .getChatsConversation();
-      _timer = Timer.periodic(const Duration(seconds: 3), (_) {
-        context
+          .getChatsConversation(context);
+      _timer = Timer.periodic(const Duration(seconds: 2), (_) {
+        ref
             .read(ProviderService.conversationChatProvider)
-            .getChatsConversation();
+            .checkconnection(context);
+      });
+
+      _timer = Timer.periodic(const Duration(seconds: 3), (_) {
+        ref
+            .read(ProviderService.conversationChatProvider)
+            .getChatsConversation(context);
       });
     });
     super.initState();
@@ -73,7 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   WidgetsBinding.instance.addPostFrameCallback((_) {
                     context
                         .read(ProviderService.conversationChatProvider)
-                        .getChatsConversation();
+                        .getChatsConversation(context);
                   });
                 }
               },

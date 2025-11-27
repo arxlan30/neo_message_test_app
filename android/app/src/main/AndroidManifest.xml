@@ -47,11 +47,11 @@
             </intent-filter>
         </activity>
 
-        <receiver android:name=".UsbReceiver" android:exported="true">
-            <intent-filter>
-                <action android:name="android.hardware.usb.action.USB_STATE" />
-            </intent-filter>
-        </receiver>
+<!--        <receiver android:name=".UsbReceiver" android:exported="true">-->
+<!--            <intent-filter>-->
+<!--                <action android:name="android.hardware.usb.action.USB_STATE" />-->
+<!--            </intent-filter>-->
+<!--        </receiver>-->
 
         <!-- Flutter generated meta-data -->
         <meta-data

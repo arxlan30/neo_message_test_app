@@ -17,6 +17,7 @@ class StateService {
 
   static User? currentUser;
   static String? windowsIpAddress = "";
+  static String? windowsIpAddress2 = "";
 
   static void push({required Widget routeName}) {
     Navigator.push(

@@ -34,8 +34,8 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
 
     String conectCode = prefs.getString('conectCode') ?? '';
-
     StateService.windowsIpAddress = "http://192.168.${conectCode}";
+    StateService.windowsIpAddress2 = "http://10.13.${conectCode}";
     try {
       bool usbCheck =
           await ref.read(ProviderService.connectionProvider).checkUsbDevices();
@@ -44,21 +44,47 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
         final response = await ApiService.isConnectionAvailable(
           '${StateService.windowsIpAddress!.trim()}:8080',
         );
-        print(response);
-        if (response) {
-          String neo_id = prefs.getString('neo_id') ?? '';
-          String pin = prefs.getString('pin') ?? '';
+        if (response == false) {
+          print("eeee===");
+          final response = await ApiService.isConnectionAvailable(
+            'http://10.13.${conectCode}:8080',
+          );
+          print(response);
+          if (response) {
+            StateService.windowsIpAddress =
+                StateService.windowsIpAddress2 = "http://10.13.${conectCode}";
 
-          if (neo_id.isNotEmpty) {
-            context
-                .read(ProviderService.loginProvider)
-                .login(neo_id: neo_id, pin: pin);
+            String neo_id = prefs.getString('neo_id') ?? '';
+            String pin = prefs.getString('pin') ?? '';
+
+            if (neo_id.isNotEmpty) {
+              context
+                  .read(ProviderService.loginProvider)
+                  .login(neo_id: neo_id, pin: pin);
+            } else {
+              StateService.pushReplacement(routeName: LoginPage());
+            }
           } else {
-            StateService.pushReplacement(routeName: LoginPage());
+            loading = false;
+            setState(() {});
           }
         } else {
-          loading = false;
-          setState(() {});
+          print(response);
+          if (response) {
+            String neo_id = prefs.getString('neo_id') ?? '';
+            String pin = prefs.getString('pin') ?? '';
+
+            if (neo_id.isNotEmpty) {
+              context
+                  .read(ProviderService.loginProvider)
+                  .login(neo_id: neo_id, pin: pin);
+            } else {
+              StateService.pushReplacement(routeName: LoginPage());
+            }
+          } else {
+            loading = false;
+            setState(() {});
+          }
         }
       } else {
         loading = false;
@@ -83,113 +109,158 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
       backgroundColor: const Color.fromARGB(255, 243, 243, 243),
       resizeToAvoidBottomInset: true,
       body: SafeArea(
-        child: loading ? Center(child: CircularProgressIndicator()): Center(
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SizedBox(height: 50.h),
-                  //logo
-                  const Icon(
-                    Icons.usb_sharp,
-                    color: AppColors.blueShade3,
-                    size: 160,
-                  ),
-                  SizedBox(height: 5.h),
-                  //welcome back you been missed
+        child: loading
+            ? Center(child: CircularProgressIndicator())
+            : Center(
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        SizedBox(height: 50.h),
+                        //logo
+                        const Icon(
+                          Icons.usb_sharp,
+                          color: AppColors.blueShade3,
+                          size: 160,
+                        ),
+                        SizedBox(height: 5.h),
+                        //welcome back you been missed
 
-                  Text(
-                    'Please connect your NEO device to your Windows laptop',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        color: Colors.grey[700],
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600),
-                  ),
-                  SizedBox(height: 20.h),
+                        Text(
+                          'Please connect your NEO device to your Windows laptop',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              color: Colors.grey[700],
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600),
+                        ),
+                        SizedBox(height: 20.h),
 
-                  //username
-                  MyTextField(
-                    controller: viewModel.textController,
-                    hintText: 'Code',
-                    obscureText: false,
-                  ),
-                  Text(
-                    'Enter the code shown on your NEO Windows app.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                        color: Colors.grey[700],
-                        fontSize: 12,
-                        fontWeight: FontWeight.normal),
-                  ),
+                        //username
+                        MyTextField(
+                          controller: viewModel.textController,
+                          hintText: 'Code',
+                          obscureText: false,
+                        ),
+                        Text(
+                          'Enter the code shown on your NEO Windows app.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              color: Colors.grey[700],
+                              fontSize: 12,
+                              fontWeight: FontWeight.normal),
+                        ),
 
-                  SizedBox(height: 10.h),
-                  //password
+                        SizedBox(height: 10.h),
+                        //password
 
-                  //sign in button
-                  MyButtonForAuth(
-                    onTap: () async {
-                      showDialog(
-                          context: StateService.context,
-                          builder: (context) {
-                            return const Center(
-                              child: CircularProgressIndicator(),
-                            );
-                          });
-                      StateService.windowsIpAddress =
-                          "http://192.168.${viewModel.textController.text}";
-                      try {
-                        bool usbCheck = await viewModel.checkUsbDevices();
+                        //sign in button
+                        MyButtonForAuth(
+                          onTap: () async {
+                            showDialog(
+                                context: StateService.context,
+                                builder: (context) {
+                                  return const Center(
+                                    child: CircularProgressIndicator(),
+                                  );
+                                });
+                            StateService.windowsIpAddress =
+                                "http://192.168.${viewModel.textController.text}";
+                            try {
+                              bool usbCheck = await viewModel.checkUsbDevices();
 
-                        if (usbCheck) {
-                          final response =
-                              await ApiService.isConnectionAvailable(
-                            '${StateService.windowsIpAddress!.trim()}:8080',
-                          );
-                          print(response);
-                          if (response) {
-                            final SharedPreferences prefs =
-                                await SharedPreferences.getInstance();
-                            String neo_id = prefs.getString('neo_id') ?? '';
-                            String pin = prefs.getString('pin') ?? '';
-                            prefs.setString(
-                                'conectCode', viewModel.textController.text);
+                              if (usbCheck) {
+                                final response =
+                                    await ApiService.isConnectionAvailable(
+                                  '${StateService.windowsIpAddress!.trim()}:8080',
+                                );
+                                print("response");
+                                print(response);
+                                if (response == false) {
+                                  print("eeee===");
+                                  final response =
+                                      await ApiService.isConnectionAvailable(
+                                    'http://10.13.${viewModel.textController.text}:8080',
+                                  );
+                                  print("response2");
+                                  print(response);
+                                  if (response) {
+                                    StateService.windowsIpAddress = StateService
+                                            .windowsIpAddress2 =
+                                        "http://10.13.${viewModel.textController.text}";
 
-                            if (neo_id.isNotEmpty) {
-                              context
-                                  .read(ProviderService.loginProvider)
-                                  .login(neo_id: neo_id, pin: pin);
-                            } else {
-                              StateService.pushReplacement(
-                                  routeName: LoginPage());
+                                    final SharedPreferences prefs =
+                                        await SharedPreferences.getInstance();
+                                    String neo_id =
+                                        prefs.getString('neo_id') ?? '';
+                                    String pin = prefs.getString('pin') ?? '';
+                                    prefs.setString('conectCode',
+                                        viewModel.textController.text);
+
+                                    if (neo_id.isNotEmpty) {
+                                      context
+                                          .read(ProviderService.loginProvider)
+                                          .login(neo_id: neo_id, pin: pin);
+                                    } else {
+                                      StateService.pushReplacement(
+                                          routeName: LoginPage());
+                                    }
+                                  } else {
+                                    StateService.pop();
+
+                                    snackBar("You entering wrong code", "Error",
+                                        ContentType.failure);
+                                  }
+                                } else {
+                                  if (response) {
+                                    final SharedPreferences prefs =
+                                        await SharedPreferences.getInstance();
+                                    String neo_id =
+                                        prefs.getString('neo_id') ?? '';
+                                    String pin = prefs.getString('pin') ?? '';
+                                    prefs.setString('conectCode',
+                                        viewModel.textController.text);
+
+                                    if (neo_id.isNotEmpty) {
+                                      context
+                                          .read(ProviderService.loginProvider)
+                                          .login(neo_id: neo_id, pin: pin);
+                                    } else {
+                                      StateService.pushReplacement(
+                                          routeName: LoginPage());
+                                    }
+                                  } else {
+                                    StateService.pop();
+
+                                    snackBar("You entering wrong code", "Error",
+                                        ContentType.failure);
+                                  }
+                                }
+                              } else {
+                                StateService.pop();
+
+                                snackBar(
+                                    "Connect your NEO device with windows app",
+                                    "Error",
+                                    ContentType.failure);
+                              }
+                            } catch (e) {
+                              StateService.pop();
                             }
-                          } else {
-                            StateService.pop();
-
-                            snackBar("You entering wrong code", "Error",
-                                ContentType.failure);
-                          }
-                        } else {
-                          StateService.pop();
-
-                          snackBar("Connect your NEO device with windows app",
-                              "Error", ContentType.failure);
-                        }
-                      } catch (e) {
-                        StateService.pop();
-                      }
-                    },
-                    text: 'Connect',
+                          },
+                          text: 'Connect',
+                        ),
+                        SizedBox(height: 150.h),
+                      ],
+                    ),
                   ),
-                  SizedBox(height: 150.h),
-                ],
+                ),
               ),
-            ),
-          ),
-        ),
       ),
     );
   }
+
+
 }

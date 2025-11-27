@@ -9,6 +9,7 @@ import 'package:neo_messaging_app/services/local_notifications.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
 import 'package:neo_messaging_app/test3.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'features/home_screen/connect_screen.dart';
 import 'features/home_screen/home.dart';
 
 void main() async {
@@ -129,7 +130,7 @@ class MyApp extends StatelessWidget {
                 backgroundColor: Color.fromARGB(255, 80, 134, 161),
               ),
             ),
-            home: SdCardSafExample  (),
+            home: ConnectScreen  (),
             navigatorKey: StateService.navigatorKey,
           );
         });

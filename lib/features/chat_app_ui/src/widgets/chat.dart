@@ -1,11 +1,14 @@
 import 'dart:math';
 
+import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:neo_messaging_app/services/provider_service.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
+import 'package:neo_messaging_app/widgets/snack_bar.dart';
 import 'package:photo_view/photo_view.dart' show PhotoViewComputedScale;
 import 'package:scroll_to_index/scroll_to_index.dart';
 import '../../../../models/chat_models/bubble_rtl_alignment.dart';
@@ -15,6 +18,8 @@ import '../../../../models/chat_models/emoji_enlargement_behavior.dart';
 import '../../../../models/chat_models/message_spacer.dart';
 import '../../../../models/chat_models/preview_image.dart';
 import '../../../../models/chat_models/unread_header_data.dart';
+import '../../../../services/api_service.dart';
+import '../../../../widgets/pop_up_connection.dart';
 import '../chat_l10n.dart';
 import '../chat_theme.dart';
 import '../conditional/conditional.dart';
@@ -36,7 +41,7 @@ final Map<String, int> chatMessageAutoScrollIndexById = {};
 
 /// Entry widget, represents the complete chat. If you wrap it in [SafeArea] and
 /// it should be full screen, set [SafeArea]'s `bottom` to `false`.
-class Chat extends StatefulWidget {
+class Chat extends ConsumerStatefulWidget {
   /// Creates a chat widget.
   const Chat({
     super.key,
@@ -352,11 +357,11 @@ class Chat extends StatefulWidget {
   final double messageWidthRatio;
 
   @override
-  State<Chat> createState() => ChatState();
+  ConsumerState<Chat> createState() => ChatState();
 }
 
 /// [Chat] widget state.
-class ChatState extends State<Chat> {
+class ChatState extends ConsumerState<Chat> {
   /// Used to get the correct auto scroll index from [chatMessageAutoScrollIndexById].
   static const String _unreadHeaderId = 'unread_header_id';
 
@@ -627,159 +632,246 @@ class ChatState extends State<Chat> {
   }
 
   @override
-  Widget build(BuildContext context) => WillPopScope(
-      onWillPop: () async {
-        context
-            .read(ProviderService.conversationChatProvider)
-            .getChatsConversation();
-        return true;
-      },
-      child: Scaffold(
-          appBar: AppBar(
-            elevation: 0,
-            automaticallyImplyLeading: false,
-            backgroundColor: Colors.white,
-            flexibleSpace: SafeArea(
-              child: Container(
-                padding: const EdgeInsets.only(right: 16, top: 5),
-                child: Row(
-                  children: <Widget>[
-                    IconButton(
-                      onPressed: () {
-                        final viewModel =
-                            context.read(ProviderService.keyboardProvider);
-                        viewModel.isKeyboardVisible = false;
-                        viewModel.setState();
-                        Navigator.pop(context);
-                        context
-                            .read(ProviderService.conversationChatProvider)
-                            .getChatsConversation();
-                      },
-                      icon: const Icon(
-                        Icons.arrow_back,
-                        color: Colors.black,
+  Widget build(BuildContext context) {
+    final viewModelChat = ref.watch(ProviderService.conversationChatProvider);
+
+    return WillPopScope(
+        onWillPop: () async {
+          context
+              .read(ProviderService.conversationChatProvider)
+              .getChatsConversation(context);
+          return true;
+        },
+        child: Scaffold(
+            appBar: AppBar(
+              elevation: 0,
+              automaticallyImplyLeading: false,
+              backgroundColor: Colors.white,
+              flexibleSpace: SafeArea(
+                child: Container(
+                  padding: const EdgeInsets.only(right: 16, top: 5),
+                  child: Row(
+                    children: <Widget>[
+                      IconButton(
+                        onPressed: () {
+                          final viewModel =
+                          context.read(ProviderService.keyboardProvider);
+                          viewModel.isKeyboardVisible = false;
+                          viewModel.setState();
+                          Navigator.pop(context);
+                          context
+                              .read(ProviderService.conversationChatProvider)
+                              .getChatsConversation(context);
+                        },
+                        icon: const Icon(
+                          Icons.arrow_back,
+                          color: Colors.black,
+                        ),
                       ),
-                    ),
-                    const SizedBox(
-                      width: 2,
-                    ),
-                    CircleAvatar(
-                      backgroundImage: NetworkImage(
-                          "${StateService.windowsIpAddress!.trim()}:8080/media?url=${widget.chatUsers.image.trim()}"),
-                      maxRadius: 15.r,
-                    ),
-                    SizedBox(
-                      width: 12.w,
-                    ),
-                    Text(
-                      widget.chatUsers.name,
-                      style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w600),
-                    ),
-                  ],
+                      const SizedBox(
+                        width: 2,
+                      ),
+                      CircleAvatar(
+                        backgroundImage: NetworkImage(
+                            "${StateService.windowsIpAddress!.trim()}:8080/media?url=${widget.chatUsers.image.trim()}"),
+                        maxRadius: 15.r,
+                      ),
+                      SizedBox(
+                        width: 12.w,
+                      ),
+                      Text(
+                        widget.chatUsers.name,
+                        style: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-          body: widget.loader
-              ? const Center(child: CircularProgressIndicator())
-              : InheritedUser(
-                  user: widget.user,
-                  child: InheritedChatTheme(
-                    theme: widget.theme,
-                    child: InheritedL10n(
-                      l10n: widget.l10n,
-                      child: Stack(
-                        children: [
-                          Container(
-                            color: widget.theme.backgroundColor,
-                            child: Column(
-                              children: [
-                                Flexible(
-                                  child: widget.messages.isEmpty
-                                      ? SizedBox.expand(
-                                          child: _emptyStateBuilder(),
-                                        )
-                                      : GestureDetector(
-                                          onTap: () {
-                                            FocusManager.instance.primaryFocus
-                                                ?.unfocus();
-                                            widget.onBackgroundTap?.call();
-                                          },
-                                          child: LayoutBuilder(
-                                            builder: (
-                                              BuildContext context,
-                                              BoxConstraints constraints,
-                                            ) =>
-                                                GestureDetector(
-                                              onTap: () {
-                                                final viewModel = context.read(
-                                                    ProviderService
-                                                        .keyboardProvider);
-                                                viewModel.isKeyboardVisible =
-                                                    false;
-                                                viewModel.setState();
+            body: widget.loader
+                ? const Center(child: CircularProgressIndicator())
+                : InheritedUser(
+              user: widget.user,
+              child: InheritedChatTheme(
+                theme: widget.theme,
+                child: InheritedL10n(
+                  l10n: widget.l10n,
+                  child: Stack(
+                    children: [
+                      Container(
+                        color: widget.theme.backgroundColor,
+                        child: Column(
+                          children: [
+                            Flexible(
+                              child: widget.messages.isEmpty
+                                  ? SizedBox.expand(
+                                child: _emptyStateBuilder(),
+                              )
+                                  : GestureDetector(
+                                onTap: () {
+                                  FocusManager.instance.primaryFocus
+                                      ?.unfocus();
+                                  widget.onBackgroundTap?.call();
+                                },
+                                child: LayoutBuilder(
+                                  builder: (
+                                      BuildContext context,
+                                      BoxConstraints constraints,
+                                      ) =>
+                                      GestureDetector(
+                                        onTap: () {
+                                          final viewModel = context.read(
+                                              ProviderService
+                                                  .keyboardProvider);
+                                          viewModel.isKeyboardVisible =
+                                          false;
+                                          viewModel.setState();
+                                        },
+                                        child:Scaffold(
+                                            floatingActionButton: !viewModelChat.usbCheck ||
+                                                !viewModelChat.connectionResponse
+                                                ? FloatingActionButton.extended(
+                                              onPressed: () {
+                                                showNeoCodeDialog(context, (code) async {
+                                                  StateService.windowsIpAddress =
+                                                  "http://192.168.$code";
+                                                  try {
+                                                    if (viewModelChat.usbCheck) {
+                                                      final response =
+                                                      await ApiService.isConnectionAvailable(
+                                                        '${StateService.windowsIpAddress!.trim()}:8080',
+                                                      );
+
+                                                      if (response == false) {
+                                                        final response =
+                                                        await ApiService.isConnectionAvailable(
+                                                          'http://10.13.$code:8080',
+                                                        );
+                                                        await ApiService.isConnectionAvailable(
+                                                          'http://10.13.$code:8080',
+                                                        );
+                                                        if (response) {
+                                                          StateService.windowsIpAddress = StateService
+                                                              .windowsIpAddress2 = "http://10.13.$code";
+
+                                                          viewModelChat.connectionResponse = true;
+                                                          // StateService.pop();
+                                                          print("object ConsumerState");
+                                                          snackBar("Connection Resumed Successfully",
+                                                              "Success", ContentType.success);
+                                                        } else {
+                                                          StateService.pop();
+
+                                                          snackBar("You entering wrong code", "Error",
+                                                              ContentType.failure);
+                                                        }
+                                                      } else {
+                                                        if (response) {
+                                                          viewModelChat.connectionResponse = true;
+                                                          snackBar("Connection Resumed Successfully",
+                                                              "Success", ContentType.success);
+                                                        } else {
+                                                          StateService.pop();
+
+                                                          snackBar("You entering wrong code", "Error",
+                                                              ContentType.failure);
+                                                        }
+                                                      }
+                                                    } else {
+                                                      StateService.pop();
+
+                                                      snackBar(
+                                                          "Connect your NEO device with windows app",
+                                                          "Error",
+                                                          ContentType.failure);
+                                                    }
+                                                  } catch (e) {
+                                                    StateService.pop();
+                                                  }
+                                                });
+                                                viewModelChat.setState();
                                               },
-                                              child: ChatList(
-                                                bottomWidget:
-                                                    widget.listBottomWidget,
-                                                bubbleRtlAlignment:
-                                                    widget.bubbleRtlAlignment!,
-                                                isLastPage: widget.isLastPage,
-                                                itemBuilder:
-                                                    (Object item, int? index) =>
-                                                        _messageBuilder(
-                                                  item,
-                                                  constraints,
-                                                  index,
+                                              label: const Text(
+                                                "Connect",
+                                                style: TextStyle(
+                                                  color: Colors.white, // White text
+                                                  fontWeight: FontWeight.bold,
                                                 ),
-                                                items: _chatMessages,
-                                                keyboardDismissBehavior: widget
-                                                    .keyboardDismissBehavior,
-                                                onEndReached:
-                                                    widget.onEndReached,
-                                                onEndReachedThreshold: widget
-                                                    .onEndReachedThreshold,
-                                                scrollController:
-                                                    _scrollController,
-                                                scrollPhysics:
-                                                    widget.scrollPhysics,
-                                                typingIndicatorOptions: widget
-                                                    .typingIndicatorOptions,
-                                                useTopSafeAreaInset: widget
-                                                        .useTopSafeAreaInset ??
-                                                    isMobile,
                                               ),
-                                            ),
-                                          ),
-                                        ),
+                                              icon: const Icon(
+                                                Icons.cable,
+                                                color: Colors.white, // White icon
+                                              ),
+                                              backgroundColor: Colors.red,
+                                              // Red background
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                BorderRadius.circular(30), // Rounded (pill-shaped)
+                                              ),
+                                            )
+                                                : const SizedBox(),
+                                            body: ChatList(
+                                              bottomWidget:
+                                              widget.listBottomWidget,
+                                              bubbleRtlAlignment:
+                                              widget.bubbleRtlAlignment!,
+                                              isLastPage: widget.isLastPage,
+                                              itemBuilder:
+                                                  (Object item, int? index) =>
+                                                  _messageBuilder(
+                                                    item,
+                                                    constraints,
+                                                    index,
+                                                  ),
+                                              items: _chatMessages,
+                                              keyboardDismissBehavior: widget
+                                                  .keyboardDismissBehavior,
+                                              onEndReached:
+                                              widget.onEndReached,
+                                              onEndReachedThreshold: widget
+                                                  .onEndReachedThreshold,
+                                              scrollController:
+                                              _scrollController,
+                                              scrollPhysics:
+                                              widget.scrollPhysics,
+                                              typingIndicatorOptions: widget
+                                                  .typingIndicatorOptions,
+                                              useTopSafeAreaInset: widget
+                                                  .useTopSafeAreaInset ??
+                                                  isMobile,
+                                            )),
+                                      ),
                                 ),
-                                widget.customBottomWidget ??
-                                    Input(
-                                      isAttachmentUploading:
-                                          widget.isAttachmentUploading,
-                                      onAttachmentPressed:
-                                          widget.onAttachmentPressed,
-                                      onSendPressed: widget.onSendPressed,
-                                      options: widget.inputOptions,
-                                      onVoiceSendPressed:
-                                          widget.onVoiceSendPressed,
-                                    ),
-                              ],
+                              ),
                             ),
-                          ),
-                          if (_isImageViewVisible)
-                            ImageGallery(
-                              imageHeaders: widget.imageHeaders,
-                              imageProviderBuilder: widget.imageProviderBuilder,
-                              images: _gallery,
-                              pageController: _galleryPageController!,
-                              onClosePressed: _onCloseGalleryPressed,
-                              options: widget.imageGalleryOptions,
-                            ),
-                        ],
+                            widget.customBottomWidget ??
+                                Input(
+                                  isAttachmentUploading:
+                                  widget.isAttachmentUploading,
+                                  onAttachmentPressed:
+                                  widget.onAttachmentPressed,
+                                  onSendPressed: widget.onSendPressed,
+                                  options: widget.inputOptions,
+                                  onVoiceSendPressed:
+                                  widget.onVoiceSendPressed,
+                                ),
+                          ],
+                        ),
                       ),
-                    ),
+                      if (_isImageViewVisible)
+                        ImageGallery(
+                          imageHeaders: widget.imageHeaders,
+                          imageProviderBuilder: widget.imageProviderBuilder,
+                          images: _gallery,
+                          pageController: _galleryPageController!,
+                          onClosePressed: _onCloseGalleryPressed,
+                          options: widget.imageGalleryOptions,
+                        ),
+                    ],
                   ),
-                )));
+                ),
+              ),
+            )));
+  }
 }

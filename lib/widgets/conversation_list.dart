@@ -64,7 +64,7 @@ class _ConversationListState extends State<ConversationList> {
                       placeholder: (context, url) => CircularProgressIndicator(), // optional
                       errorWidget: (context, urlurl, error) {
 
-                        snackBar(error.toString(), "Error", ContentType.failure);
+                        // snackBar(error.toString(), "Error", ContentType.failure);
 
                         return Icon(Icons.error); // or fallback avatar
                       },

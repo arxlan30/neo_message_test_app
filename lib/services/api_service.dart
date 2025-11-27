@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer';
 import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
@@ -28,8 +29,10 @@ class ApiService {
       final socket = await Socket.connect(uri.host, uri.port,
           timeout: Duration(seconds: 2));
       socket.destroy();
+
       return true;
     } catch (e) {
+      log(e.toString());
       return false;
     }
   }
@@ -76,12 +79,12 @@ class ApiService {
         ),
       );
       var response = await request.send();
-      print(response.statusCode);
+      log(response.statusCode.toString());
       if(response.statusCode == 500){
-        snackBar("Error occurred try again & check your connection", "Error",
-            ContentType.failure);
+        log("error");
+        // snackBar("Error occurred try again & check your connection", "Error",
+        //     ContentType.failure);
       }
-      print(response.statusCode);
     // } catch (e) {
     //   snackBar("Error occurred try again & check your connection", "Error",
     //       ContentType.failure);
