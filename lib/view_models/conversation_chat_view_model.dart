@@ -28,7 +28,6 @@ class ConversationChatViewModel extends BaseViewModel {
     usbCheck = await context
         .read(ProviderService.connectionProvider)
         .checkUsbDevices();
-    print(usbCheck);
     if (!usbCheck) {
       connectionResponse = false;
     }

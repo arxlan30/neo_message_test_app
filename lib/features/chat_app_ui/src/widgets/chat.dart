@@ -746,14 +746,14 @@ class ChatState extends ConsumerState<Chat> {
                                                       if (response == false) {
                                                         final response =
                                                         await ApiService.isConnectionAvailable(
-                                                          'http://10.13.$code:8080',
+                                                          'http://10.235.$code:8080',
                                                         );
                                                         await ApiService.isConnectionAvailable(
-                                                          'http://10.13.$code:8080',
+                                                          'http://10.235.$code:8080',
                                                         );
                                                         if (response) {
                                                           StateService.windowsIpAddress = StateService
-                                                              .windowsIpAddress2 = "http://10.13.$code";
+                                                              .windowsIpAddress2 = "http://10.235.$code";
 
                                                           viewModelChat.connectionResponse = true;
                                                           // StateService.pop();
@@ -761,7 +761,6 @@ class ChatState extends ConsumerState<Chat> {
                                                           snackBar("Connection Resumed Successfully",
                                                               "Success", ContentType.success);
                                                         } else {
-                                                          StateService.pop();
 
                                                           snackBar("You entering wrong code", "Error",
                                                               ContentType.failure);
@@ -772,7 +771,6 @@ class ChatState extends ConsumerState<Chat> {
                                                           snackBar("Connection Resumed Successfully",
                                                               "Success", ContentType.success);
                                                         } else {
-                                                          StateService.pop();
 
                                                           snackBar("You entering wrong code", "Error",
                                                               ContentType.failure);

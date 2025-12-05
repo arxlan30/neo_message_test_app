@@ -79,6 +79,7 @@ dependencies:
   flutter_local_notifications: ^17.2.1
   flutter_file_dialog: ^3.0.2
   connectivity_plus: ^6.0.0
+  audio_waveforms: ^2.0.0
 #  flutter_sound: ^9.28.0
 #  just_audio: ^0.9.46
 

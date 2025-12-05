@@ -7,7 +7,7 @@ import 'package:hive_flutter/adapters.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:neo_messaging_app/services/local_notifications.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
-import 'package:neo_messaging_app/test3.dart';
+import 'package:neo_messaging_app/test2.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'features/home_screen/connect_screen.dart';
 import 'features/home_screen/home.dart';
@@ -20,7 +20,7 @@ void main() async {
   // SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   await Hive.initFlutter();
   await Hive.openBox('batteryInfo');
-  runApp(const ProviderScope(child: MyApp()));
+  runApp(ProviderScope(child: MyApp()));
 }
 
 

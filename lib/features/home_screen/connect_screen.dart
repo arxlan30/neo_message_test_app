@@ -35,7 +35,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
 
     String conectCode = prefs.getString('conectCode') ?? '';
     StateService.windowsIpAddress = "http://192.168.${conectCode}";
-    StateService.windowsIpAddress2 = "http://10.13.${conectCode}";
+    StateService.windowsIpAddress2 = "http://10.235.${conectCode}";
     try {
       bool usbCheck =
           await ref.read(ProviderService.connectionProvider).checkUsbDevices();
@@ -45,14 +45,12 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
           '${StateService.windowsIpAddress!.trim()}:8080',
         );
         if (response == false) {
-          print("eeee===");
           final response = await ApiService.isConnectionAvailable(
-            'http://10.13.${conectCode}:8080',
+            'http://10.235.${conectCode}:8080',
           );
-          print(response);
           if (response) {
             StateService.windowsIpAddress =
-                StateService.windowsIpAddress2 = "http://10.13.${conectCode}";
+                StateService.windowsIpAddress2 = "http://10.235.${conectCode}";
 
             String neo_id = prefs.getString('neo_id') ?? '';
             String pin = prefs.getString('pin') ?? '';
@@ -69,7 +67,6 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
             setState(() {});
           }
         } else {
-          print(response);
           if (response) {
             String neo_id = prefs.getString('neo_id') ?? '';
             String pin = prefs.getString('pin') ?? '';
@@ -176,20 +173,18 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
                                     await ApiService.isConnectionAvailable(
                                   '${StateService.windowsIpAddress!.trim()}:8080',
                                 );
-                                print("response");
-                                print(response);
+
                                 if (response == false) {
-                                  print("eeee===");
+
                                   final response =
                                       await ApiService.isConnectionAvailable(
-                                    'http://10.13.${viewModel.textController.text}:8080',
+                                    'http://10.235.${viewModel.textController.text}:8080',
                                   );
-                                  print("response2");
-                                  print(response);
+
                                   if (response) {
                                     StateService.windowsIpAddress = StateService
                                             .windowsIpAddress2 =
-                                        "http://10.13.${viewModel.textController.text}";
+                                        "http://10.235.${viewModel.textController.text}";
 
                                     final SharedPreferences prefs =
                                         await SharedPreferences.getInstance();

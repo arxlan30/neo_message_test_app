@@ -17,7 +17,7 @@ class ConnectionViewmodel extends BaseViewModel {
   Future<bool> checkUsbDevices() async {
     final event = await _usbEventChannel.receiveBroadcastStream().first;
     if (event == true) {
-      print("USB device(s) connected!");
+      // print("USB device(s) connected!");
       return true;
     } else {
       print("No USB devices connected.");

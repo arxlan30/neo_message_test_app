@@ -61,7 +61,6 @@ class ChatScreen extends ConsumerWidget {
                                   snackBar("Connection Resumed Successfully",
                                       "Success", ContentType.success);
                                 } else {
-                                  StateService.pop();
 
                                   snackBar("You entering wrong code", "Error",
                                       ContentType.failure);
@@ -72,7 +71,6 @@ class ChatScreen extends ConsumerWidget {
                                   snackBar("Connection Resumed Successfully",
                                       "Success", ContentType.success);
                                 } else {
-                                  StateService.pop();
 
                                   snackBar("You entering wrong code", "Error",
                                       ContentType.failure);

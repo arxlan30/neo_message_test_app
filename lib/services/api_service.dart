@@ -11,7 +11,6 @@ import '../widgets/snack_bar.dart';
 class ApiService {
   ApiService._();
 
-  String windowsIp = 'http://192.168.159.55:8080';
 
   static Future<String> sendData(
       {required String ipAddress, required Map body}) async {

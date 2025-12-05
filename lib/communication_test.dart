@@ -37,7 +37,7 @@ class _AndroidHomePageState extends State<AndroidHomePage> {
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'message': textToSend}),
     );
-    print('Send response: ${response.body}');
+    // print('Send response: ${response.body}');
   }
 
   Future<void> receiveData() async {
