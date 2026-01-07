@@ -216,7 +216,7 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
         status: "delivered");
 
     // Check if server is reachable
-    bool isOnline = await _queueService.isServerReachable;
+    bool isOnline =  _queueService.isServerReachable;
 
     if (isOnline) {
       // Server is online - send immediately
