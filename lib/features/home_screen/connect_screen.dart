@@ -34,7 +34,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
 
     String conectCode = prefs.getString('conectCode') ?? '';
-    StateService.windowsIpAddress = "http://192.168.${conectCode}";
+    StateService.windowsIpAddress = "http://${conectCode}";
     StateService.windowsIpAddress2 = "http://10.235.${conectCode}";
     try {
       bool usbCheck =
@@ -164,7 +164,8 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
                                   );
                                 });
                             StateService.windowsIpAddress =
-                                "http://192.168.${viewModel.textController.text}";
+                                "http://${viewModel.textController.text}";
+                            print("----${StateService.windowsIpAddress}");
                             try {
                               bool usbCheck = await viewModel.checkUsbDevices();
 
@@ -173,7 +174,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
                                     await ApiService.isConnectionAvailable(
                                   '${StateService.windowsIpAddress!.trim()}:8080',
                                 );
-
+print("response---$response");
                                 if (response == false) {
 
                                   final response =

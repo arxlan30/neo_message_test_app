@@ -25,8 +25,9 @@ class ApiService {
   static Future<bool> isConnectionAvailable(String ipAddress) async {
     try {
       final uri = Uri.parse(ipAddress);
+      print(ipAddress);
       final socket = await Socket.connect(uri.host, uri.port,
-          timeout: Duration(seconds: 2));
+          timeout: Duration(seconds: 5));
       socket.destroy();
 
       return true;
