@@ -1,243 +1,185 @@
-// import 'package:flutter/material.dart';
-// import 'package:flutter/services.dart';
-//
-//
-// class MyApp22 extends StatelessWidget {
-//   const MyApp({Key? key}) : super(key: key);
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return MaterialApp(
-//       title: 'USB Tethering Control',
-//       theme: ThemeData(
-//         primarySwatch: Colors.blue,
-//       ),
-//       home: const TetheringPage(),
-//     );
-//   }
-// }
-//
-// class TetheringPage extends StatefulWidget {
-//   const TetheringPage({Key? key}) : super(key: key);
-//
-//   @override
-//   State<TetheringPage> createState() => _TetheringPageState();
-// }
-//
-// class _TetheringPageState extends State<TetheringPage> {
-//   static const platform = MethodChannel('com.example.app/tethering');
-//
-//   String _statusMessage = 'Checking USB connection...';
-//   bool _isUsbConnected = false;
-//   bool _isTetheringEnabled = false;
-//   bool _isLoading = false;
-//
-//   @override
-//   void initState() {
-//     super.initState();
-//     _checkUsbConnection();
-//   }
-//
-//   Future<void> _checkUsbConnection() async {
-//     try {
-//       final bool isConnected =
-//           await platform.invokeMethod<bool>('checkUsbConnection') ?? false;
-//       setState(() {
-//         _isUsbConnected = isConnected;
-//         _statusMessage = isConnected
-//             ? 'USB connected and ready'
-//             : 'USB not connected';
-//       });
-//     } catch (e) {
-//       setState(() {
-//         _statusMessage = 'Error checking USB: $e';
-//       });
-//     }
-//   }
-//
-//   Future<void> _checkTetheringStatus() async {
-//     try {
-//       final bool isEnabled =
-//           await platform.invokeMethod<bool>('isTetheringEnabled') ?? false;
-//       setState(() {
-//         _isTetheringEnabled = isEnabled;
-//       });
-//     } catch (e) {
-//       print('Error checking tethering: $e');
-//     }
-//   }
-//
-//   Future<void> _enableUsbTethering() async {
-//     if (!_isUsbConnected) {
-//       ScaffoldMessenger.of(context).showSnackBar(
-//         const SnackBar(content: Text('USB not connected')),
-//       );
-//       return;
-//     }
-//
-//     setState(() {
-//       _isLoading = true;
-//     });
-//
-//     try {
-//       final bool success =
-//           await platform.invokeMethod<bool>('enableUsbTethering') ?? false;
-//       setState(() {
-//         _statusMessage =
-//         success ? 'USB tethering enabled' : 'Failed to enable tethering';
-//         _isTetheringEnabled = success;
-//       });
-//       ScaffoldMessenger.of(context).showSnackBar(
-//         SnackBar(
-//           content: Text(_statusMessage),
-//           backgroundColor: success ? Colors.green : Colors.red,
-//         ),
-//       );
-//     } catch (e) {
-//       setState(() {
-//         _statusMessage = 'Error: $e';
-//       });
-//       ScaffoldMessenger.of(context).showSnackBar(
-//         SnackBar(
-//           content: Text('Error: $e'),
-//           backgroundColor: Colors.red,
-//         ),
-//       );
-//     } finally {
-//       setState(() {
-//         _isLoading = false;
-//       });
-//     }
-//   }
-//
-//   Future<void> _disableUsbTethering() async {
-//     setState(() {
-//       _isLoading = true;
-//     });
-//
-//     try {
-//       final bool success =
-//           await platform.invokeMethod<bool>('disableUsbTethering') ?? false;
-//       setState(() {
-//         _statusMessage =
-//         success ? 'USB tethering disabled' : 'Failed to disable tethering';
-//         _isTetheringEnabled = !success;
-//       });
-//       ScaffoldMessenger.of(context).showSnackBar(
-//         SnackBar(
-//           content: Text(_statusMessage),
-//           backgroundColor: success ? Colors.green : Colors.red,
-//         ),
-//       );
-//     } catch (e) {
-//       setState(() {
-//         _statusMessage = 'Error: $e';
-//       });
-//       ScaffoldMessenger.of(context).showSnackBar(
-//         SnackBar(
-//           content: Text('Error: $e'),
-//           backgroundColor: Colors.red,
-//         ),
-//       );
-//     } finally {
-//       setState(() {
-//         _isLoading = false;
-//       });
-//     }
-//   }
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       appBar: AppBar(
-//         title: const Text('USB Tethering Control'),
-//       ),
-//       body: Padding(
-//         padding: const EdgeInsets.all(16.0),
-//         child: Column(
-//           mainAxisAlignment: MainAxisAlignment.center,
-//           children: [
-//             Container(
-//               padding: const EdgeInsets.all(16),
-//               decoration: BoxDecoration(
-//                 color: Colors.grey[200],
-//                 borderRadius: BorderRadius.circular(8),
-//               ),
-//               child: Column(
-//                 children: [
-//                   Text(
-//                     _statusMessage,
-//                     style: const TextStyle(
-//                       fontSize: 18,
-//                       fontWeight: FontWeight.bold,
-//                     ),
-//                     textAlign: TextAlign.center,
-//                   ),
-//                   const SizedBox(height: 12),
-//                   Text(
-//                     'USB Connected: ${_isUsbConnected ? "Yes" : "No"}',
-//                     style: TextStyle(
-//                       fontSize: 16,
-//                       color: _isUsbConnected ? Colors.green : Colors.red,
-//                     ),
-//                   ),
-//                   const SizedBox(height: 8),
-//                   Text(
-//                     'Tethering Enabled: ${_isTetheringEnabled ? "Yes" : "No"}',
-//                     style: TextStyle(
-//                       fontSize: 16,
-//                       color: _isTetheringEnabled ? Colors.green : Colors.red,
-//                     ),
-//                   ),
-//                 ],
-//               ),
-//             ),
-//             const SizedBox(height: 32),
-//             ElevatedButton.icon(
-//               onPressed: _isLoading ? null : _checkUsbConnection,
-//               icon: const Icon(Icons.refresh),
-//               label: const Text('Check USB Connection'),
-//               style: ElevatedButton.styleFrom(
-//                 padding: const EdgeInsets.symmetric(
-//                   horizontal: 24,
-//                   vertical: 12,
-//                 ),
-//               ),
-//             ),
-//             const SizedBox(height: 16),
-//             ElevatedButton.icon(
-//               onPressed: _isLoading ? null : _enableUsbTethering,
-//               icon: const Icon(Icons.router),
-//               label: const Text('Enable USB Tethering'),
-//               style: ElevatedButton.styleFrom(
-//                 backgroundColor: Colors.green,
-//                 padding: const EdgeInsets.symmetric(
-//                   horizontal: 24,
-//                   vertical: 12,
-//                 ),
-//               ),
-//             ),
-//             const SizedBox(height: 16),
-//             ElevatedButton.icon(
-//               onPressed: _isLoading ? null : _disableUsbTethering,
-//               icon: const Icon(Icons.router_off),
-//               label: const Text('Disable USB Tethering'),
-//               style: ElevatedButton.styleFrom(
-//                 backgroundColor: Colors.red,
-//                 padding: const EdgeInsets.symmetric(
-//                   horizontal: 24,
-//                   vertical: 12,
-//                 ),
-//               ),
-//             ),
-//             if (_isLoading)
-//               const Padding(
-//                 padding: EdgeInsets.only(top: 32),
-//                 child: CircularProgressIndicator(),
-//               ),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-// }
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/services.dart';
+
+class IPAddressInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditingValue(
+      TextEditingValue oldValue,
+      TextEditingValue newValue,
+      ) {
+    String text = newValue.text.replaceAll('.', ''); // Remove dots
+
+    // Only allow digits
+    if (text.isEmpty) {
+      return newValue.copyWith(text: '');
+    }
+
+    // Limit to 12 digits max (for 255.255.255.255)
+    if (text.length > 12) {
+      text = text.substring(0, 12);
+    }
+
+    String formatted = _formatIP(text);
+
+    // Calculate new cursor position
+    int cursorPos = _calculateCursorPosition(
+      oldValue.text,
+      formatted,
+      newValue.selection.baseOffset,
+    );
+
+    return newValue.copyWith(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: cursorPos),
+    );
+  }
+
+  String _formatIP(String digits) {
+    if (digits.isEmpty) return '';
+
+    List<String> octets = [];
+    int index = 0;
+
+    // Process first three octets with validation
+    for (int i = 0; i < 3 && index < digits.length; i++) {
+      String octet = '';
+
+      // Each octet can be 1-3 digits, max value 255
+      for (int j = 0; j < 3 && index < digits.length; j++) {
+        String temp = octet + digits[index];
+        int value = int.parse(temp);
+
+        if (value <= 255) {
+          octet = temp;
+          index++;
+        } else {
+          break;
+        }
+      }
+
+      if (octet.isNotEmpty) {
+        octets.add(octet);
+      }
+    }
+
+    // Add remaining digits to the last octet (if less than 3 octets)
+    if (octets.length < 4 && index < digits.length) {
+      String lastOctet = octets.isNotEmpty ? octets.removeLast() : '';
+      String temp = lastOctet + digits.substring(index);
+
+      // Keep adding digits until we exceed 255 or reach 3 digits
+      for (int i = lastOctet.length; i < temp.length; i++) {
+        int value = int.parse(temp.substring(0, i + 1));
+        if (value <= 255) {
+          lastOctet = temp.substring(0, i + 1);
+        } else {
+          break;
+        }
+      }
+
+      if (lastOctet.isNotEmpty) {
+        octets.add(lastOctet);
+      }
+    }
+
+    return octets.join('.');
+  }
+
+  int _calculateCursorPosition(
+      String oldText,
+      String newText,
+      int oldCursorPos,
+      ) {
+    // Simple cursor position calculation
+    if (newText.length >= oldText.length) {
+      return newText.length;
+    }
+    return oldCursorPos;
+  }
+
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    // TODO: implement formatEditUpdate
+    throw UnimplementedError();
+  }
+}
+
+// Example Usage in a StatefulWidget
+class IPAddressInput extends StatefulWidget {
+  @override
+  State<IPAddressInput> createState() => _IPAddressInputState();
+}
+
+class _IPAddressInputState extends State<IPAddressInput> {
+  late TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  bool _isValidIP(String ip) {
+    final pattern = RegExp(r'^(\d{1,3}\.){3}\d{1,3}$');
+    if (!pattern.hasMatch(ip)) return false;
+
+    final parts = ip.split('.');
+    return parts.every((part) => int.parse(part) <= 255);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('IP Address Input')),
+      body: Padding(
+        padding: EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            TextField(
+              controller: _controller,
+              inputFormatters: [IPAddressInputFormatter()],
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: 'Enter IP Address',
+                hintText: '192.168.1.1',
+                border: OutlineInputBorder(),
+                suffixIcon: _controller.text.isNotEmpty
+                    ? Icon(
+                  _isValidIP(_controller.text)
+                      ? Icons.check_circle
+                      : Icons.info,
+                  color: _isValidIP(_controller.text)
+                      ? Colors.green
+                      : Colors.orange,
+                )
+                    : null,
+              ),
+              onChanged: (value) {
+                setState(() {});
+              },
+            ),
+            SizedBox(height: 20),
+            Text(
+              'Current Input: ${_controller.text}',
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+            if (_controller.text.isNotEmpty)
+              Text(
+                'Valid IP: ${_isValidIP(_controller.text) ? "✓ Yes" : "✗ No"}',
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: _isValidIP(_controller.text) ? Colors.green : Colors.red,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
