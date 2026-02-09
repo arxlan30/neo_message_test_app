@@ -27,19 +27,26 @@ The primary goal of Neo One is to deliver a **secure messaging application** tha
 - Built-in **media viewer** for audio, video, and image files.
 - **Contact list integration** for managing private communications.
 - **Real-time messaging** support.
-- **Audio messages** feature (developed but currently disabled due to OS-level sound handling issues).
+- **Offline message handling**
+  - Messages are securely stored locally when the device is offline
+  - Messages are automatically sent to the server once connectivity is restored
+- **Audio messaging**
+  - Fully developed feature
+  - Currently works when **headphones are connected** due to OS-level audio handling behavior
 
 ***
 
 
 ## **3. Current Status**
 
-- All major messaging and media features are implemented.
-- The **audio message** feature is completed on the development side but not yet available in the production build due to OS-level sound issues.
-- Backend integration is in progress. At present:
-  - **Database:** Firebase (temporary/dummy).
-  - **Storage:** Supabase (temporary/dummy).
-- Migration to a dedicated backend server is planned once backend engineers finalize implementation.
+- All major messaging, media, and file-sharing features are fully implemented.
+- The application has been **upgraded from Android 14 to Android 16**.
+- Full testing has been completed after the Android 16 upgrade.
+- **Audio messaging is now available** (with headphone dependency).
+- Backend integration is currently in progress:
+  - **Database:** Firebase (temporary / dummy setup)
+  - **Storage:** Supabase (temporary / dummy setup)
+- Migration to a **dedicated backend server** is planned once backend development is finalized.
 
 ***
 
