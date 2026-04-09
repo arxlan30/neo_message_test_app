@@ -8,6 +8,8 @@ import 'package:neo_messaging_app/services/provider_service.dart';
 import 'package:neo_messaging_app/widgets/conversation_list.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../distriubuted_files/distributed_network_sharing_screen.dart';
+
 import '../../services/state_service.dart';
 import '../../widgets/pop_up_connection.dart';
 import '../../widgets/snack_bar.dart';
@@ -134,20 +136,21 @@ class ChatScreen extends ConsumerWidget {
                                 ),
                                 GestureDetector(
                                   onTap: () {
-                                    viewModel.isKeyboardVisible = false;
-                                    viewModel.searchTextController.clear();
-                                    viewModel.controllerKeyboard.clear();
-                                    viewModel.setState();
-                                    viewModelChat.getChatsConversation(context);
-                                    homeViewModel.onItemTapped(1);
-                                    FocusScope.of(context).unfocus();
+                                    // viewModel.isKeyboardVisible = false;
+                                    // viewModel.searchTextController.clear();
+                                    // viewModel.controllerKeyboard.clear();
+                                    // viewModel.setState();
+                                    // viewModelChat.getChatsConversation(context);
+                                    // homeViewModel.onItemTapped(1);
+                                    // FocusScope.of(context).unfocus();
 
-                                    // Navigator.push(
-                                    //   context,
-                                    //   MaterialPageRoute(
-                                    //     builder: (context) => const ChatPage(chatUsers: ,),
-                                    //   ),
-                                    // );
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            const DistributedNetworkSharingScreen(),
+                                      ),
+                                    );
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.only(
@@ -167,9 +170,9 @@ class ChatScreen extends ConsumerWidget {
                                           width: 2.w,
                                         ),
                                         const Text(
-                                          "Add New",
+                                          "Share File",
                                           style: TextStyle(
-                                              fontSize: 10,
+                                              fontSize: 12,
                                               fontWeight: FontWeight.bold),
                                         ),
                                       ],
