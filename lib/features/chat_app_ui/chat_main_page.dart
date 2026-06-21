@@ -19,6 +19,7 @@ import 'package:neo_messaging_app/models/chat_models/chat_user.dart';
 import 'package:neo_messaging_app/models/chat_models/message_model.dart';
 import 'package:neo_messaging_app/services/provider_service.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
+import 'package:neo_messaging_app/widgets/neo_media_image.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -34,12 +35,10 @@ class ChatPage extends ConsumerStatefulWidget {
   ConsumerState<ChatPage> createState() => _ChatPageState();
 }
 
-class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver {
+class _ChatPageState extends ConsumerState<ChatPage> {
   List<types.Message> _messages = [];
-  Timer? _pollingTimer;
   bool loader = false;
-  bool _isActive = true;
-  DateTime? _lastMessageTime;
+  bool _refreshing = false;
 
   types.User _user() {
     return types.User(
@@ -53,66 +52,31 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadInitialMessages();
-      _startSmartPolling();
       _queueService.initialize();
-
     });
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Pause polling when app is in background
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
-      _isActive = false;
-      _pollingTimer?.cancel();
-    } else if (state == AppLifecycleState.resumed) {
-      _isActive = true;
-      _startSmartPolling();
-      _loadBackgroundMessages(); // Fetch any missed messages
-    }
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _pollingTimer?.cancel();
-    _queueService.dispose();
-
-
     super.dispose();
   }
 
-  /// Smart polling that adjusts interval based on activity
-  void _startSmartPolling() {
-    _pollingTimer?.cancel();
-
-    // Start with 1 second for active chats, then increase to 3 seconds
-    int pollInterval = 1;
-
-    _pollingTimer = Timer.periodic(Duration(seconds: pollInterval), (_) async {
-      if (!_isActive || !mounted) return;
-
-      await _loadBackgroundMessages();
-
-      // Increase interval to 3 seconds after first few polls
-      if (pollInterval == 1) {
-        _pollingTimer?.cancel();
-        _startSmartPolling(); // Restart with 3 second interval
-        pollInterval = 3;
-      }
-    });
+  Future<void> _refreshMessages() async {
+    if (_refreshing) return;
+    _refreshing = true;
+    await _loadInitialMessages(silent: true);
+    _refreshing = false;
   }
 
-  /// Load initial messages
-  Future<void> _loadInitialMessages() async {
+  /// Load messages from server (manual refresh or first open).
+  Future<void> _loadInitialMessages({bool silent = false}) async {
     if (!mounted) return;
 
-    setState(() {
-      loader = true;
-    });
+    if (!silent) {
+      setState(() => loader = true);
+    }
 
     final otherParticipant = widget.chatUsers.participants.firstWhere(
             (participant) => participant.id != StateService.currentUser!.userId!
@@ -130,71 +94,15 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
           for (var msg in messages) {
             _messages.add(msg.message);
           }
-
-          // Track last message time
-          if (_messages.isNotEmpty) {
-            _lastMessageTime = DateTime.fromMillisecondsSinceEpoch(
-                _messages.first.createdAt ?? DateTime.now().millisecondsSinceEpoch
-            );
-          }
-
           loader = false;
         });
       }
     } catch (e) {
-      print('Error loading messages: $e');
-      if (mounted) {
-        setState(() {
-          loader = false;
-        });
-      }
+      if (mounted) setState(() => loader = false);
     }
   }
 
-  /// Load new messages in background (optimized)
-  Future<void> _loadBackgroundMessages() async {
-    if (!mounted || !_isActive) return;
-
-    final otherParticipant = widget.chatUsers.participants.firstWhere(
-            (participant) => participant.id != StateService.currentUser!.userId!
-    );
-
-    try {
-      final messages = await ref.read(ProviderService.chatProvider).getChats(
-        widget.chatUsers.chatId,
-        otherParticipant,
-      );
-
-      if (!mounted) return;
-
-      // Only update if there are new messages
-      final existingIds = _messages.map((m) => m.id).toSet();
-      final newMessages = <types.Message>[];
-
-      for (final msg in messages) {
-        final newMsg = msg.message;
-        if (!existingIds.contains(newMsg.id)) {
-          newMessages.add(newMsg);
-
-          // Vibrate only if message is from someone else
-          if (newMsg.author.id != StateService.currentUser!.userId) {
-            HapticFeedback.mediumImpact();
-          }
-        }
-      }
-
-      // Only setState if there are actually new messages
-      if (newMessages.isNotEmpty) {
-        setState(() {
-          // Add new messages at the beginning
-          _messages.insertAll(0, newMessages);
-          _lastMessageTime = DateTime.now();
-        });
-      }
-    } catch (e) {
-      print('Error loading background messages: $e');
-    }
-  }
+  // Removed background polling — use refresh button in chat app bar.
 // Updated _addMessage method with offline queue support
   Future<void> _addMessage(types.Message message) async {
     // ALWAYS add message to UI first (optimistic update)
@@ -505,7 +413,7 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
   void _handleMessageTap(BuildContext _, types.Message message) async {
     if (message is types.FileMessage) {
       var localPath = message.uri;
-      if (message.uri.startsWith('http')) {
+      if (!StateService.isLocalPath(message.uri)) {
         try {
           final index =
           _messages.indexWhere((element) => element.id == message.id);
@@ -518,16 +426,22 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
             _messages[index] = updatedMessage;
           });
 
-          final client = http.Client();
-          final request = await client.get(Uri.parse(
-              "${StateService.windowsIpAddress!.trim()}:8080/media?url=${message.uri}"));
-          final bytes = request.bodyBytes;
-          final documentsDir = (await getApplicationDocumentsDirectory()).path;
-          localPath = '$documentsDir/${message.name}';
+          final resolved = await resolveNeoMediaPath(message.uri);
+          if (resolved.startsWith('file://') ||
+              (!resolved.startsWith('http') && File(resolved).existsSync())) {
+            localPath =
+                resolved.startsWith('file://') ? Uri.parse(resolved).path : resolved;
+          } else {
+            final client = http.Client();
+            final request = await client.get(Uri.parse(resolved));
+            final bytes = request.bodyBytes;
+            final documentsDir = (await getApplicationDocumentsDirectory()).path;
+            localPath = '$documentsDir/${message.name}';
 
-          if (!File(localPath).existsSync()) {
-            final file = File(localPath);
-            await file.writeAsBytes(bytes);
+            if (!File(localPath).existsSync()) {
+              final file = File(localPath);
+              await file.writeAsBytes(bytes);
+            }
           }
         } finally {
           final index =
@@ -637,6 +551,8 @@ class _ChatPageState extends ConsumerState<ChatPage> with WidgetsBindingObserver
       body: Chat(
         loader: loader,
         messages: _messages,
+        onRefresh: _refreshMessages,
+        refreshing: _refreshing,
         chatUsers: ChatUsers(
             name: otherParticipant.name,
             message: widget.chatUsers.lastMessage,

@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:neo_messaging_app/widgets/neo_media_image.dart';
+import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 
 import '../../../../services/state_service.dart';
@@ -60,24 +62,14 @@ class ImageGallery extends StatelessWidget {
         onDismissed: (direction) => onClosePressed(),
         child: Stack(
           children: [
-            CachedNetworkImage(
-              imageUrl:
-                  "${StateService.windowsIpAddress!.trim()}:8080/media?url=${images.first.uri}",
+            NeoMediaImage(
+              remotePath: images.first.uri,
               fit: BoxFit.contain,
-              placeholder: (context, url) =>
-                  const Center(child: CircularProgressIndicator()),
-              errorWidget: (context, url, error) => const Icon(Icons.error),
             ),
             PhotoViewGallery.builder(
               builder: (BuildContext context, int index) =>
-                  PhotoViewGalleryPageOptions(
-                imageProvider: StateService.isLocalPath(images[index].uri)
-                    ? FileImage(
-                        File(images[index].uri),
-                      )
-                    : CachedNetworkImageProvider(
-                        "${StateService.windowsIpAddress!.trim()}:8080/media?url=${images[index].uri}",
-                      ),
+                  _GalleryPageOptions(
+                uri: images[index].uri,
                 minScale: options.minScale,
                 maxScale: options.maxScale,
               ),
@@ -99,6 +91,55 @@ class ImageGallery extends StatelessWidget {
           ],
         ),
       );
+}
+
+class _GalleryPageOptions extends PhotoViewGalleryPageOptions {
+  _GalleryPageOptions({
+    required String uri,
+    dynamic minScale,
+    dynamic maxScale,
+  }) : super.customChild(
+          minScale: minScale,
+          maxScale: maxScale,
+          child: _GalleryImage(uri: uri),
+        );
+}
+
+class _GalleryImage extends StatelessWidget {
+  const _GalleryImage({required this.uri});
+
+  final String uri;
+
+  @override
+  Widget build(BuildContext context) {
+    if (StateService.isLocalPath(uri)) {
+      return PhotoView(
+        imageProvider: FileImage(File(uri)),
+      );
+    }
+
+    return FutureBuilder<String>(
+      future: resolveNeoMediaPath(uri),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError || !snapshot.hasData) {
+          return const Center(child: Icon(Icons.error, color: Colors.white));
+        }
+        final resolved = snapshot.data!;
+        if (resolved.startsWith('file://') ||
+            (!resolved.startsWith('http') && File(resolved).existsSync())) {
+          final path =
+              resolved.startsWith('file://') ? Uri.parse(resolved).path : resolved;
+          return PhotoView(imageProvider: FileImage(File(path)));
+        }
+        return PhotoView(
+          imageProvider: CachedNetworkImageProvider(resolved),
+        );
+      },
+    );
+  }
 }
 
 class ImageGalleryOptions {

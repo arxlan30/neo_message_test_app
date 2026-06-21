@@ -21,7 +21,6 @@ class ChatViewModel extends BaseViewModel {
       String chatID, ChatParticipant receiver) async {
     try {
       final response = await ApiService.getOrSendChatData(
-        ipAddress: '${StateService.windowsIpAddress!.trim()}:8080',
         body: RequestModel(
             requestType: RequestType.get,
             receiver: receiver,
@@ -60,7 +59,6 @@ class ChatViewModel extends BaseViewModel {
     // try {
     if (message.message.type == types.MessageType.text) {
       await ApiService.getOrSendChatData(
-        ipAddress: '${StateService.windowsIpAddress!.trim()}:8080',
         body: RequestModel(
           requestType: RequestType.post,
           sender: ChatParticipant(
@@ -76,7 +74,6 @@ class ChatViewModel extends BaseViewModel {
     } else {
       print("loooooog");
       await ApiService.sendFileAndData(
-        ipAddress: '${StateService.windowsIpAddress!.trim()}:8080',
         body: RequestModel(
           requestType: RequestType.post,
           sender: ChatParticipant(

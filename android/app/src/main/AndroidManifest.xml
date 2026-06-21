@@ -11,6 +11,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- USB Accessory mode for AOA communication with modem host -->
+    <uses-feature android:name="android.hardware.usb.accessory" android:required="false" />
+
     <application
         android:name="${applicationName}"
         android:label="Neo One"
@@ -45,6 +48,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.hardware.usb.action.USB_ACCESSORY_ATTACHED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.hardware.usb.action.USB_ACCESSORY_ATTACHED"
+                android:resource="@xml/accessory_filter" />
         </activity>
 
 <!--        <receiver android:name=".UsbReceiver" android:exported="true">-->

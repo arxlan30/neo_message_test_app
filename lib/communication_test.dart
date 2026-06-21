@@ -24,10 +24,7 @@ class _AndroidHomePageState extends State<AndroidHomePage> {
   }
 
   login() async {
-    final String = await ApiService.sendData(
-        ipAddress: 'http://192.168.215.225:8080',
-        body: {'neo_id': "arsajhBuK4", 'pin': "12345"});
-
+    await ApiService.sendData(body: {'neo_id': "arsajhBuK4", 'pin': "12345"});
   }
 
   Future<void> sendData() async {

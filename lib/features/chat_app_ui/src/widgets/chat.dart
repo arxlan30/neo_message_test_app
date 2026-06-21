@@ -19,6 +19,9 @@ import '../../../../models/chat_models/message_spacer.dart';
 import '../../../../models/chat_models/preview_image.dart';
 import '../../../../models/chat_models/unread_header_data.dart';
 import '../../../../services/api_service.dart';
+import '../../../../widgets/neo_media_image.dart';
+import '../../../../core/connection/connection_session.dart';
+import '../../../../widgets/neo_compact_refresh.dart';
 import '../../../../widgets/pop_up_connection.dart';
 import '../chat_l10n.dart';
 import '../chat_theme.dart';
@@ -112,6 +115,8 @@ class Chat extends ConsumerStatefulWidget {
     this.useTopSafeAreaInset,
     this.videoMessageBuilder,
     required this.chatUsers,
+    this.onRefresh,
+    this.refreshing = false,
     this.slidableMessageBuilder,
     this.isLeftStatus = false,
     this.messageWidthRatio = 0.72,
@@ -122,6 +127,8 @@ class Chat extends ConsumerStatefulWidget {
       audioMessageBuilder;
   final ChatUsers chatUsers;
   final bool loader;
+  final Future<void> Function()? onRefresh;
+  final bool refreshing;
 
   /// See [Message.avatarBuilder].
   final Widget Function(types.User author)? avatarBuilder;
@@ -671,10 +678,13 @@ class ChatState extends ConsumerState<Chat> {
                       const SizedBox(
                         width: 2,
                       ),
-                      CircleAvatar(
-                        backgroundImage: NetworkImage(
-                            "${StateService.windowsIpAddress!.trim()}:8080/media?url=${widget.chatUsers.image.trim()}"),
-                        maxRadius: 15.r,
+                      ClipOval(
+                        child: NeoMediaImage(
+                          remotePath: widget.chatUsers.image.trim(),
+                          width: 30.r,
+                          height: 30.r,
+                          fit: BoxFit.cover,
+                        ),
                       ),
                       SizedBox(
                         width: 12.w,
@@ -682,8 +692,20 @@ class ChatState extends ConsumerState<Chat> {
                       Text(
                         widget.chatUsers.name,
                         style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w600),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
+                      const Spacer(),
+                      if (widget.onRefresh != null)
+                        NeoRefreshButton(
+                          loading: widget.refreshing,
+                          size: 18,
+                          onPressed: () => widget.onRefresh!(),
+                        ),
+                      const SizedBox(width: 4),
                     ],
                   ),
                 ),
@@ -729,59 +751,29 @@ class ChatState extends ConsumerState<Chat> {
                                           viewModel.setState();
                                         },
                                         child:Scaffold(
-                                            floatingActionButton: !viewModelChat.usbCheck ||
-                                                !viewModelChat.connectionResponse
+                                            floatingActionButton: ConnectionSession.showWindowsReconnectButton &&
+                                                    (!viewModelChat.usbCheck ||
+                                                        !viewModelChat.connectionResponse)
                                                 ? FloatingActionButton.extended(
                                               onPressed: () {
                                                 showNeoCodeDialog(context, (code) async {
-                                                  StateService.windowsIpAddress =
-                                                  "http://192.168.$code";
                                                   try {
+                                                    StateService.windowsIpAddress = 'http://$code';
                                                     if (viewModelChat.usbCheck) {
                                                       final response =
-                                                      await ApiService.isConnectionAvailable(
-                                                        '${StateService.windowsIpAddress!.trim()}:8080',
-                                                      );
-
-                                                      if (response == false) {
-                                                        final response =
-                                                        await ApiService.isConnectionAvailable(
-                                                          'http://10.235.$code:8080',
-                                                        );
-                                                        await ApiService.isConnectionAvailable(
-                                                          'http://10.235.$code:8080',
-                                                        );
-                                                        if (response) {
-                                                          StateService.windowsIpAddress = StateService
-                                                              .windowsIpAddress2 = "http://10.235.$code";
-
-                                                          viewModelChat.connectionResponse = true;
-                                                          // StateService.pop();
-                                                          print("object ConsumerState");
-                                                          snackBar("Connection Resumed Successfully",
-                                                              "Success", ContentType.success);
-                                                        } else {
-
-                                                          snackBar("You entering wrong code", "Error",
-                                                              ContentType.failure);
-                                                        }
+                                                      await ApiService.isConnectionAvailable();
+                                                      if (response) {
+                                                        viewModelChat.connectionResponse = true;
+                                                        snackBar('Connection resumed',
+                                                            'Success', ContentType.success);
                                                       } else {
-                                                        if (response) {
-                                                          viewModelChat.connectionResponse = true;
-                                                          snackBar("Connection Resumed Successfully",
-                                                              "Success", ContentType.success);
-                                                        } else {
-
-                                                          snackBar("You entering wrong code", "Error",
-                                                              ContentType.failure);
-                                                        }
+                                                        snackBar('Wrong connection code', 'Error',
+                                                            ContentType.failure);
                                                       }
                                                     } else {
-                                                      StateService.pop();
-
                                                       snackBar(
-                                                          "Connect your NEO device with windows app",
-                                                          "Error",
+                                                          'Connect NEO to your Windows laptop',
+                                                          'Error',
                                                           ContentType.failure);
                                                     }
                                                   } catch (e) {

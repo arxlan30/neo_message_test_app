@@ -1,6 +1,6 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
+import 'package:neo_messaging_app/widgets/neo_media_image.dart';
 
 import '../../../../../services/state_service.dart';
 import '../../conditional/conditional.dart';
@@ -133,14 +133,9 @@ class _ImageMessageState extends State<ImageMessage> {
                           fit: BoxFit.contain,
                           image: _image!,
                         )
-                      : CachedNetworkImage(
-                          imageUrl:
-                              "${StateService.windowsIpAddress!.trim()}:8080/media?url=${widget.message.uri}",
+                      : NeoMediaImage(
+                          remotePath: widget.message.uri,
                           fit: BoxFit.contain,
-                          placeholder: (context, url) =>
-                              const Center(child: CircularProgressIndicator()),
-                          errorWidget: (context, url, error) =>
-                              const Icon(Icons.error),
                         )),
             ),
             Flexible(
@@ -200,14 +195,9 @@ class _ImageMessageState extends State<ImageMessage> {
                     fit: BoxFit.contain,
                     image: _image!,
                   )
-                : CachedNetworkImage(
-                    imageUrl:
-                        "${StateService.windowsIpAddress!.trim()}:8080/media?url=${widget.message.uri}",
+                : NeoMediaImage(
+                    remotePath: widget.message.uri,
                     fit: BoxFit.contain,
-                    placeholder: (context, url) =>
-                        const Center(child: CircularProgressIndicator()),
-                    errorWidget: (context, url, error) =>
-                        const Icon(Icons.error),
                   )),
       );
     }

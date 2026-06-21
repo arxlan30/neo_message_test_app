@@ -1,100 +1,74 @@
-import 'dart:convert';
-import 'dart:developer';
 import 'dart:io';
+
 import 'package:http/http.dart' as http;
-import 'package:http_parser/http_parser.dart';
-import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
+import 'package:neo_messaging_app/core/connection/aoa/aoa_api_transport.dart';
+import 'package:neo_messaging_app/core/connection/connection_session.dart';
+import 'package:neo_messaging_app/core/connection/windows/windows_api_transport.dart';
+import 'package:neo_messaging_app/models/request_model.dart';
+import 'package:neo_messaging_app/services/state_service.dart';
 
-import '../models/request_model.dart';
-import '../widgets/snack_bar.dart';
-
+/// Routes API calls to Windows IP transport or AOA gateway based on [ConnectionSession].
 class ApiService {
   ApiService._();
 
-
-  static Future<String> sendData(
-      {required String ipAddress, required Map body}) async {
-    final response = await http.post(
-      Uri.parse('$ipAddress/send'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode(body),
-    );
-    return response.body;
+  static String get _windowsBase {
+    final ip = StateService.windowsIpAddress?.trim() ?? '';
+    return ip.isEmpty ? '' : '$ip:8080';
   }
 
-  static Future<bool> isConnectionAvailable(String ipAddress) async {
-    try {
-      final uri = Uri.parse(ipAddress);
-      print(ipAddress);
-      final socket = await Socket.connect(uri.host, uri.port,
-          timeout: Duration(seconds: 5));
-      socket.destroy();
-
-      return true;
-    } catch (e) {
-      log(e.toString());
-      return false;
+  static Future<String> sendData({required Map<String, dynamic> body}) {
+    if (ConnectionSession.isWindows) {
+      return WindowsApiTransport.sendLogin(_windowsBase, body);
     }
+    return AoaApiTransport.sendLogin(body);
   }
 
-  static Future<http.Response> getOrSendChatData(
-      {required String ipAddress, required RequestModel body}) async {
-    final response = await http.post(
-      Uri.parse('$ipAddress/chat'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode(body.toJson()),
-    );
-    return response;
+  static Future<bool> isConnectionAvailable({String? ipOverride}) {
+    if (ConnectionSession.isWindows) {
+      final base = ipOverride ?? _windowsBase;
+      return WindowsApiTransport.isReachable(base);
+    }
+    return AoaApiTransport.isReachable();
   }
 
-  static Future<void> sendFileAndData(
-      {required String ipAddress,
-      required RequestModel body,
-      required File file}) async {
-    // try {
-      var request = http.MultipartRequest(
-        'POST',
-        Uri.parse('$ipAddress/uploadChat'),
-      );
+  static Future<bool> isUsbLinked() => AoaApiTransport.isUsbLinked();
 
-      final mimeType = getMimeType(file.path)?.split('/');
-      final fileMimeType = MediaType(mimeType![0], mimeType[1]);
+  static Future<http.Response> getOrSendChatData({
+    required RequestModel body,
+  }) {
+    if (ConnectionSession.isWindows) {
+      return WindowsApiTransport.chat(_windowsBase, body);
+    }
+    return AoaApiTransport.chat(body);
+  }
 
-      // Add the file
-      request.files.add(
-        await http.MultipartFile.fromPath(
-          'file',
-          file.path,
-          contentType: fileMimeType,
-        ),
-      );
+  static Future<void> sendFileAndData({
+    required RequestModel body,
+    required File file,
+  }) {
+    if (ConnectionSession.isWindows) {
+      return WindowsApiTransport.uploadChat(_windowsBase, body, file);
+    }
+    return AoaApiTransport.uploadChat(body, file);
+  }
 
-      // Add the JSON data as a part of the multipart request
-      request.files.add(
-        http.MultipartFile.fromString(
-          'data',
-          jsonEncode(body.toJson()),
-          filename: 'data.json',
-          contentType: MediaType('application', 'json'),
-        ),
-      );
-      var response = await request.send();
-      log(response.statusCode.toString());
-      if(response.statusCode == 500){
-        log("error");
-        // snackBar("Error occurred try again & check your connection", "Error",
-        //     ContentType.failure);
-      }
-    // } catch (e) {
-    //   snackBar("Error occurred try again & check your connection", "Error",
-    //       ContentType.failure);
-    // }
+  static Future<http.Response> receiveData() {
+    if (ConnectionSession.isWindows) {
+      return WindowsApiTransport.receive(_windowsBase);
+    }
+    return AoaApiTransport.receive();
+  }
+
+  static String resolveMediaUrl(String remotePath) {
+    if (ConnectionSession.isWindows) {
+      return WindowsApiTransport.mediaUrl(_windowsBase, remotePath);
+    }
+    return remotePath;
   }
 
   static String? getMimeType(String filePath) {
     final ext = filePath.split('.').last.toLowerCase();
     switch (ext) {
-      // Images
       case 'jpg':
       case 'jpeg':
         return 'image/jpeg';
@@ -106,8 +80,6 @@ class ApiService {
         return 'image/bmp';
       case 'webp':
         return 'image/webp';
-
-      // Videos
       case 'mp4':
         return 'video/mp4';
       case 'mov':
@@ -116,8 +88,6 @@ class ApiService {
         return 'video/x-msvideo';
       case 'mkv':
         return 'video/x-matroska';
-
-      // Audio
       case 'mp3':
         return 'audio/mpeg';
       case 'wav':
@@ -126,45 +96,20 @@ class ApiService {
         return 'audio/aac';
       case 'ogg':
         return 'audio/ogg';
-
-      // Documents
       case 'pdf':
         return 'application/pdf';
       case 'doc':
         return 'application/msword';
       case 'docx':
         return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-      case 'xls':
-        return 'application/vnd.ms-excel';
-      case 'xlsx':
-        return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-      case 'ppt':
-        return 'application/vnd.ms-powerpoint';
-      case 'pptx':
-        return 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
       case 'txt':
         return 'text/plain';
-      case 'csv':
-        return 'text/csv';
       case 'json':
         return 'application/json';
-
-      // Compressed
       case 'zip':
         return 'application/zip';
-      case 'rar':
-        return 'application/x-rar-compressed';
-
-      // Fallback
       default:
         return 'application/octet-stream';
     }
-  }
-
-  static Future<http.Response> receiveData({
-    required String ipAddress,
-  }) async {
-    final response = await http.get(Uri.parse('$ipAddress/receive'));
-    return response;
   }
 }

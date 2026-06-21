@@ -10,9 +10,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../distriubuted_files/distributed_network_sharing_screen.dart';
 
+import 'package:neo_messaging_app/core/connection/connection_session.dart';
 import '../../services/state_service.dart';
 import '../../widgets/pop_up_connection.dart';
 import '../../widgets/snack_bar.dart';
+import 'package:neo_messaging_app/widgets/neo_compact_refresh.dart';
 
 class ChatScreen extends ConsumerWidget {
   @override
@@ -30,60 +32,29 @@ class ChatScreen extends ConsumerWidget {
         viewModel: homeViewModel,
         buildMethod: (context, ref) {
           return GestureDetector(
-            onTap: () {
-              FocusScope.of(context).unfocus();
-
-              viewModelChat.getChatsConversation(context);
-            },
+            onTap: () => FocusScope.of(context).unfocus(),
             child: Scaffold(
-              floatingActionButton: !viewModelChat.usbCheck ||
-                      !viewModelChat.connectionResponse
+              floatingActionButton: ConnectionSession.showWindowsReconnectButton &&
+                      (!viewModelChat.usbCheck || !viewModelChat.connectionResponse)
                   ? FloatingActionButton.extended(
                       onPressed: () {
                         showNeoCodeDialog(context, (code) async {
-                          StateService.windowsIpAddress =
-                              "http://192.168.$code";
                           try {
+                            StateService.windowsIpAddress = 'http://$code';
                             if (viewModelChat.usbCheck) {
                               final response =
-                                  await ApiService.isConnectionAvailable(
-                                '${StateService.windowsIpAddress!.trim()}:8080',
-                              );
-
-                              if (response == false) {
-                                final response =
-                                    await ApiService.isConnectionAvailable(
-                                  'http://10.13.$code:8080',
-                                );
-                                if (response) {
-                                  StateService.windowsIpAddress = StateService
-                                      .windowsIpAddress2 = "http://10.13.$code";
-
-                                  viewModelChat.connectionResponse = true;
-                                  snackBar("Connection Resumed Successfully",
-                                      "Success", ContentType.success);
-                                } else {
-
-                                  snackBar("You entering wrong code", "Error",
-                                      ContentType.failure);
-                                }
+                                  await ApiService.isConnectionAvailable();
+                              if (response) {
+                                viewModelChat.connectionResponse = true;
+                                snackBar('Connection resumed', 'Success',
+                                    ContentType.success);
                               } else {
-                                if (response) {
-                                  viewModelChat.connectionResponse = true;
-                                  snackBar("Connection Resumed Successfully",
-                                      "Success", ContentType.success);
-                                } else {
-
-                                  snackBar("You entering wrong code", "Error",
-                                      ContentType.failure);
-                                }
+                                snackBar('Wrong connection code', 'Error',
+                                    ContentType.failure);
                               }
                             } else {
-                              StateService.pop();
-
                               snackBar(
-                                  "Connect your NEO device with windows app",
-                                  "Error",
+                                  'Connect NEO to your Windows laptop', 'Error',
                                   ContentType.failure);
                             }
                           } catch (e) {
@@ -129,12 +100,22 @@ class ChatScreen extends ConsumerWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: <Widget>[
                                 const Text(
-                                  "Conversations",
+                                  'Conversations',
                                   style: TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.bold),
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
-                                GestureDetector(
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    NeoRefreshButton(
+                                      loading: viewModelChat.loader,
+                                      size: 18,
+                                      onPressed: () => viewModelChat
+                                          .getChatsConversation(context),
+                                    ),
+                                    GestureDetector(
                                   onTap: () {
                                     // viewModel.isKeyboardVisible = false;
                                     // viewModel.searchTextController.clear();
@@ -170,15 +151,18 @@ class ChatScreen extends ConsumerWidget {
                                           width: 2.w,
                                         ),
                                         const Text(
-                                          "Share File",
+                                          'Share',
                                           style: TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.bold),
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                         ),
                                       ],
                                     ),
                                   ),
-                                )
+                                    ),
+                                  ],
+                                ),
                               ],
                             ),
                           ),

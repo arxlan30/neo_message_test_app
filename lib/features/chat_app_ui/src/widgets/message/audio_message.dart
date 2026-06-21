@@ -7,6 +7,7 @@ import 'package:flutter_chat_types/flutter_chat_types.dart' as type;
 import 'package:path_provider/path_provider.dart';
 import 'package:http/http.dart' as http;
 import '../../../../../services/state_service.dart';
+import '../../../../../widgets/neo_media_image.dart';
 
 /// Audio message widget with download, cache, and waveform support
 class AudioMessageWidget extends StatefulWidget {
@@ -117,10 +118,24 @@ class _AudioMessageWidgetState extends State<AudioMessageWidget> {
 
     try {
       final cachedPath = await _getCachedFilePath(audioMessage.uri);
-      final url = "${StateService.windowsIpAddress!.trim()}:8080/media?url=${audioMessage.uri}";
+      final resolved = await resolveNeoMediaPath(audioMessage.uri);
+
+      if (resolved.startsWith('file://') ||
+          (!resolved.startsWith('http') && File(resolved).existsSync())) {
+        final sourcePath =
+            resolved.startsWith('file://') ? Uri.parse(resolved).path : resolved;
+        await File(sourcePath).copy(cachedPath);
+        setState(() {
+          isDownloading = false;
+          isDownloaded = true;
+          localFilePath = cachedPath;
+        });
+        await _initializePlayer();
+        return;
+      }
 
       // Create HTTP request
-      final request = http.Request('GET', Uri.parse(url));
+      final request = http.Request('GET', Uri.parse(resolved));
       final response = await request.send();
 
       if (response.statusCode == 200) {

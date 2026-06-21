@@ -29,21 +29,10 @@ class MessageQueueService {
   Function(int)? onQueueCountChanged;
   Function(bool)? onConnectionStatusChanged;
 
-  /// Initialize the service and start monitoring server connection
+  /// Initialize queue from storage (no background polling).
   Future<void> initialize() async {
     await _loadQueueFromStorage();
-    _startServerMonitoring();
-  }
-
-  /// Start monitoring server connection via USB tethering
-  void _startServerMonitoring() {
-    // Check server every 2 seconds
-    _connectionCheckTimer = Timer.periodic(Duration(seconds: 2), (_) async {
-      await _checkServerConnection();
-    });
-
-    // Initial check
-    _checkServerConnection();
+    await _checkServerConnection();
   }
 
   /// Check if server is reachable
@@ -51,11 +40,7 @@ class MessageQueueService {
     if (_isProcessing) return;
 
     try {
-      final serverUrl = '${StateService.windowsIpAddress?.trim()}:8080';
-
-      final response = await ApiService.isConnectionAvailable(
-        serverUrl,
-      );
+      final response = await ApiService.isConnectionAvailable();
       final wasReachable = _isServerReachable;
       _isServerReachable = response;
 
@@ -80,7 +65,6 @@ class MessageQueueService {
   /// Check if server is currently reachable
   bool get isServerReachable => _isServerReachable;
 
-  /// Add message to queue (for offline sending)
   Future<String> queueMessage({
     required types.Message message,
     required String chatId,
@@ -117,6 +101,7 @@ class MessageQueueService {
 
   /// Process all queued messages
   Future<void> processQueue() async {
+    await _checkServerConnection();
     if (_isProcessing || _messageQueue.isEmpty || !_isServerReachable) {
       return;
     }

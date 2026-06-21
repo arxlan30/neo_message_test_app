@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:neo_messaging_app/features/chat_app_ui/src/chat_theme.dart';
+import 'package:neo_messaging_app/widgets/neo_media_image.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 import '../../../../../services/state_service.dart';
 
@@ -27,8 +28,24 @@ class PdfReader extends StatelessWidget {
           ? SfPdfViewer.file(
               File(path),
             )
-          : SfPdfViewer.network(
-              "${StateService.windowsIpAddress!.trim()}:8080/media?url=$path",
+          : FutureBuilder<String>(
+              future: resolveNeoMediaPath(path),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState != ConnectionState.done) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (snapshot.hasError || !snapshot.hasData) {
+                  return const Center(child: Icon(Icons.error));
+                }
+                final resolved = snapshot.data!;
+                if (resolved.startsWith('file://') ||
+                    (!resolved.startsWith('http') && File(resolved).existsSync())) {
+                  final filePath =
+                      resolved.startsWith('file://') ? Uri.parse(resolved).path : resolved;
+                  return SfPdfViewer.file(File(filePath));
+                }
+                return SfPdfViewer.network(resolved);
+              },
             ),
     );
   }

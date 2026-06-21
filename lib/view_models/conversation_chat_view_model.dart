@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:neo_messaging_app/architecture/base_view_model.dart';
 import 'package:neo_messaging_app/services/local_notifications.dart';
 import 'package:neo_messaging_app/services/local_storage.dart';
+import 'package:neo_messaging_app/core/connection/connection_session.dart';
 import 'package:neo_messaging_app/services/provider_service.dart';
 import 'package:path/path.dart';
 
@@ -25,11 +26,16 @@ class ConversationChatViewModel extends BaseViewModel {
   bool connectionResponse = true;
 
   checkconnection(BuildContext context) async {
-    usbCheck = await context
-        .read(ProviderService.connectionProvider)
-        .checkUsbDevices();
-    if (!usbCheck) {
-      connectionResponse = false;
+    if (ConnectionSession.isWindows) {
+      usbCheck = await context
+          .read(ProviderService.connectionProvider)
+          .checkUsbDevices();
+      if (!usbCheck) {
+        connectionResponse = false;
+      }
+    } else {
+      usbCheck = true;
+      connectionResponse = await ApiService.isConnectionAvailable();
     }
     setState();
   }
@@ -45,7 +51,6 @@ class ConversationChatViewModel extends BaseViewModel {
       //   connectionResponse = false;
       // }
       final response = await ApiService.getOrSendChatData(
-        ipAddress: '${StateService.windowsIpAddress!.trim()}:8080',
         body: RequestModel(
           requestType: RequestType.get,
           sender: ChatParticipant(

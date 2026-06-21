@@ -1,9 +1,10 @@
 import 'dart:developer';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:neo_messaging_app/features/home_screen/connect_screen.dart';
+import 'package:neo_messaging_app/core/connection/connection_session.dart';
+import 'package:neo_messaging_app/features/connection/os_select_screen.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
+import 'package:neo_messaging_app/widgets/neo_media_image.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../widgets/buttons.dart';
 
@@ -26,10 +27,12 @@ class ProfileScreen extends StatelessWidget {
               Center(
                 child: Stack(
                   children: [
-                    CircleAvatar(
-                      radius: 50.r,
-                      backgroundImage: CachedNetworkImageProvider(
-                        "${StateService.windowsIpAddress!.trim()}:8080/media?url=${StateService.currentUser!.image!.trim()}",
+                    ClipOval(
+                      child: NeoMediaImage(
+                        remotePath: StateService.currentUser!.image!.trim(),
+                        width: 100.r,
+                        height: 100.r,
+                        fit: BoxFit.cover,
                       ),
                     ),
                     // Positioned(
@@ -106,7 +109,7 @@ class ProfileScreen extends StatelessWidget {
 
                   await prefs.clear();
 
-                  StateService.pushReplacement(routeName: ConnectScreen());
+                  StateService.pushReplacement(routeName: const OsSelectScreen());
                 },
                 text: 'Log out',
               ),

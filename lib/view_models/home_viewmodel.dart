@@ -10,7 +10,7 @@ class HomeScreenViewmodel extends BaseViewModel {
 
   final List<Widget> screens = [
     ChatScreen(),
-    ContactListScreen(),
+    const ContactListScreen(),
     const ProfileScreen(),
     const DistributedFilesScreen(),
   ];

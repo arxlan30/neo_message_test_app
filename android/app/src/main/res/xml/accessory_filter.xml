@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AOA accessory filter — must match modem host handshake strings.
+  See packages/neo_protocol AoaIdentity.
+-->
+<resources>
+    <usb-accessory
+        manufacturer="NeoMessaging"
+        model="NeoOne"
+        version="1.0" />
+</resources>

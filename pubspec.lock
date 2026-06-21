@@ -1034,6 +1034,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.5"
+  neo_protocol:
+    dependency: "direct main"
+    description:
+      path: "packages/neo_protocol"
+      relative: true
+    source: path
+    version: "0.1.0"
   nm:
     dependency: transitive
     description:

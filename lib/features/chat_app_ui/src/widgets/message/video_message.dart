@@ -1,13 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-
-// Make sure to add following packages to pubspec.yaml:
-// * media_kit
-// * media_kit_video
-// * media_kit_libs_video
-
-import 'package:flutter/material.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
@@ -17,6 +10,7 @@ import 'package:video_player/video_player.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../../../services/state_service.dart';
+import '../../../../../widgets/neo_media_image.dart';
 import '../../chat_theme.dart';
 import '../../util.dart';
 import '../state/inherited_chat_theme.dart';
@@ -136,14 +130,7 @@ class _VideoScreenState extends State<VideoScreen> {
     super.initState();
     _player = Player(configuration: const PlayerConfiguration());
     _videoController = VideoController(_player);
-    print(
-        "${StateService.windowsIpAddress!.trim()}:8080/media?url=${widget.video.trim()}");
-    // Open video silently (no crash even without audio device)
-
     _init();
-    // _player.open(Media(isValidUrl(widget.video)
-    //     ? "${StateService.windowsIpAddress!.trim()}:8080/media?url=${widget.video}"
-    //     : File(widget.video).uri.toString()));
   }
 
   bool loader = false;
@@ -152,42 +139,44 @@ class _VideoScreenState extends State<VideoScreen> {
     setState(() {
       loader = true;
     });
-    final tempDir = await getTemporaryDirectory();
-    final filePath =
-        '${tempDir.path}/${DateTime.now().millisecondsSinceEpoch}.mp4';
+    try {
+      if (StateService.isLocalPath(widget.video)) {
+        await _player.open(Media(File(widget.video).uri.toString()));
+        return;
+      }
 
-    final url = isValidUrl(widget.video)
-        ? "${StateService.windowsIpAddress!.trim()}:8080/media?url=${Uri.encodeComponent(widget.video)}"
-        : widget.video;
+      final resolved = await resolveNeoMediaPath(widget.video);
+      if (resolved.startsWith('file://') ||
+          (!resolved.startsWith('http') && File(resolved).existsSync())) {
+        final path =
+            resolved.startsWith('file://') ? Uri.parse(resolved).path : resolved;
+        await _player.open(Media(File(path).uri.toString()));
+        return;
+      }
 
-    // Download if it's a URL
-    if (isValidUrl(widget.video)) {
-      try {
-        final response = await http.get(Uri.parse(
-            '${StateService.windowsIpAddress!.trim()}:8080/media?url=${Uri.encodeComponent(widget.video)}'));
+      final tempDir = await getTemporaryDirectory();
+      final filePath =
+          '${tempDir.path}/${DateTime.now().millisecondsSinceEpoch}.mp4';
+      final response = await http.get(Uri.parse(resolved));
+      if (response.statusCode == 200) {
+        final file = File(filePath);
+        await file.writeAsBytes(response.bodyBytes);
+        _downloadedFile = file;
+        await _player.open(Media(file.uri.toString()));
+      } else {
+        print('Failed to download video: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('Download error: $e');
+    } finally {
+      if (mounted) {
         setState(() {
           loader = false;
         });
-        if (response.statusCode == 200) {
-          final file = File(filePath);
-          await file.writeAsBytes(response.bodyBytes);
-          _downloadedFile = file;
-          await _player.open(Media(file.uri.toString()));
-        } else {
-          print('Failed to download video: ${response.statusCode}');
-        }
-      } catch (e) {
-        print('Download error: $e');
       }
-    } else {
-      await _player.open(Media(File(widget.video).uri.toString()));
     }
   }
 
-  bool isValidUrl(String url) {
-    final uri = Uri.tryParse(url);
-    return uri != null && (uri.hasScheme && (uri.isAbsolute));
-  }
 
   @override
   void dispose() {

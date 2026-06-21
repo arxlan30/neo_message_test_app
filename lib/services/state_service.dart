@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:neo_messaging_app/core/connection/connection_session.dart';
+import 'package:neo_messaging_app/services/media_url_service.dart';
 
 import '../models/user_model.dart';
 
@@ -16,6 +18,10 @@ class StateService {
   }
 
   static User? currentUser;
+
+  /// Media URL or reference for chat widgets.
+  static String mediaUrl(String remotePath) =>
+      MediaUrlService.reference(remotePath);
   static String? windowsIpAddress = "";
   static String? windowsIpAddress2 = "";
 

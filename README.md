@@ -1,134 +1,152 @@
-## **Neo One Messaging Application**
+# Neo One Messaging App
 
-**Repository:** [`neo_message_app`](https://gitlab.int.neonebula.com.au/arxlan40/neo_message_app/-/tree/windows_app?ref_type=heads)
+Flutter messaging app for the **Neo One** device. Connects to the internet through a **host device** (Windows laptop, Android phone, or macOS) over USB, then talks to a **backend server** (Firebase + Supabase).
 
+**GitHub:** https://github.com/arxlan30/neo_message_test_app
 
-## **1. Introduction**
+---
 
-The **Neo One Messaging Application** is built for **Neo One**, a pocket-sized hardware device that creates an **unbreachable, distributed private cloud**. Unlike conventional systems, Neo One enables **secure peer-to-peer messaging and storage without data centres** — keeping communication **off the grid and out of reach**.
+## What this repo contains
 
-This application provides the messaging layer of the Neo One ecosystem, supporting **real-time text, media, and file exchange** with defense-grade security, ensuring that user data remains **fully private and always under their control**.
+| Part | Folder | Purpose |
+|------|--------|---------|
+| **NEO app** | repo root (`lib/`) | Main Flutter app on the Neo phone |
+| **Backend server** | `server/` | Python API → Firebase Firestore + Supabase Storage |
+| **Android modem** | `other_os_apps/android_modem/` | USB OTG bridge (Neo → internet) |
+| **macOS modem** | `other_os_apps/macos_modem/` | Same bridge for macOS |
+| **Shared protocol** | `packages/neo_protocol/` | AOA framing + gateway envelopes |
+| **Dev TCP POC** | `docs/tools/tcp_gateway_server.py` | Dummy server for pipe testing only |
 
-***
+Windows uses your **existing Windows modem app** (IP-based, not in this repo).
 
+---
 
-## **2. Project Overview**
+## Architecture
 
-### **2.1 Purpose and Goals**
+```
+Neo phone (this Flutter app)
+    ↓ USB
+Host device (Windows / Android / macOS modem)
+    ↓ Wi‑Fi or mobile data
+Laptop server (server/run.bat on port 8080)
+    ↓
+Firebase (users, chats) + Supabase (media files)
+```
 
-The primary goal of Neo One is to deliver a **secure messaging application** that allows private cloud users to exchange messages, files, and media without relying on public chat platforms.
+On app launch you pick the host OS:
 
+- **Windows** → connection code + USB to laptop (IP `:8080`)
+- **Android / macOS** → AOA USB to modem phone → server URL
+- **iOS** → coming soon
 
-### **2.2 Key Features**
+---
 
-- Secure **text messaging**.
-- **Video messaging** with playback support
-- **File sharing** (documents, images, videos, audio).
-- Built-in **media viewer** for audio, video, and image files.
-- **Contact list integration** for managing private communications.
-- **Real-time messaging** support.
-- **Offline message handling**
-  - Messages are securely stored locally when the device is offline
-  - Messages are automatically sent to the server once connectivity is restored
-- **Audio messaging**
-  - Fully developed feature
-  - Currently works when **headphones are connected** due to OS-level audio handling behavior
+## Quick start
 
-***
+### 1. Backend server (laptop)
 
+```powershell
+cd server
+.\run.bat
+```
 
-## **3. Current Status**
+One-time setup: Python 3.10+, `server/firebase-service-account.json`, Supabase keys in `server/.env`.  
+Full guide: **[server/README.md](server/README.md)**
 
-- All major messaging, media, and file-sharing features are fully implemented.
-- The application has been **upgraded from Android 14 to Android 16**.
-- Full testing has been completed after the Android 16 upgrade.
-- **Audio messaging is now available** (with headphone dependency).
-- Backend integration is currently in progress:
-  - **Database:** Firebase (temporary / dummy setup)
-  - **Storage:** Supabase (temporary / dummy setup)
-- Migration to a **dedicated backend server** is planned once backend development is finalized.
+### 2. NEO Flutter app
 
-***
+```powershell
+fvm flutter pub get
+fvm flutter run
+```
 
+Pick your host OS on the first screen, connect, then login.
 
-## **4. Technical Details**
+### 3. Android modem (for Android/macOS path)
 
-### **4.1 Technology Stack**
+```powershell
+cd other_os_apps/android_modem
+fvm flutter pub get
+fvm flutter run
+```
 
-- **Frontend Application:** Flutter (version 3+)
-- **Programming Language:** Dart
-- **Target Platform:** Android (other OS support will be added as required)
-- **Backend (Temporary):** Firebase (database) + Supabase (storage)
-- **Architecture Pattern:** MVVM (Model-View-ViewModel)
-- **Version Control:** GitLab
+- Server URL: `http://<laptop-ip>:8080`
+- Neo frame protocol: **ON**
+- TCP dev POC: **OFF**
+- Tap **Start bridge** after USB connects
 
+Details: **[docs/AOA_ARCHITECTURE.md](docs/AOA_ARCHITECTURE.md)**
 
-### **4.2 Dependencies and Requirements**
+---
 
-- Flutter 3.0+
-- Dart SDK
-- Android Studio (or compatible IDE with Flutter support)
-- Git (for repository management)
+## Project layout (app code)
 
-***
+```
+lib/
+  core/connection/          # Per-OS networking (Windows IP vs AOA)
+  features/connection/      # OS picker + connect screens
+  features/chat_app_ui/     # Chat UI
+  services/api_service.dart # Routes to Windows or AOA transport
+  server/                   # Production backend (separate folder)
+```
 
+---
 
-## **5. Installation and Configuration**
+## UI notes (small screen)
 
-### **5.1 Installation Steps**
+- Layout uses `ScreenUtil` with design size **320×480** (Neo ~3.5").
+- **No background polling** — use the **refresh** icon on Chats, Contacts, and inside a chat.
+- **Windows only:** red **Connect** button when USB drops (re-enter code).
 
-1. Install Flutter (version 3 or higher) and Dart SDK.
-2. Install Android Studio or VS Code with Flutter/Dart extensions.
-3. Clone the repository:
+---
 
-<!---->
+## Secrets (do not commit)
 
-    git clone https://gitlab.int.neonebula.com.au/[your-username]/neo_message_app.git
+These are in `.gitignore`:
 
-4. Navigate to the project directory and fetch dependencies:\
-   &#x20;`flutter pub get`
-5. Run the project on an Android emulator or physical device:\
-   &#x20;`flutter run`
+- `server/.env`
+- `server/firebase-service-account.json`
+- Any API keys or service role tokens
 
+Copy `server/.env.example` → `server/.env` and fill in locally.
 
-### **5.2 Configuration**
+---
 
-- Ensure Flutter and Dart paths are correctly set in the system environment.
-- Connect an Android device or launch an emulator before execution.
+## Push to GitHub
 
-***
+Repo: `https://github.com/arxlan30/neo_message_test_app.git`
 
+From the project root (after reviewing secrets are not staged):
 
-## **6. Contribution and Workflow**
+```powershell
+git remote add origin https://github.com/arxlan30/neo_message_test_app.git
+git branch -M main
+git add .
+git status
+git commit -m "Neo messaging app with AOA, server, and OS-specific connect flows"
+git push -u origin main
+```
 
-### **6.1 Branching Model**
+If `origin` already exists:
 
-- **Main Branch:** Contains the code for the linux application which we were doing in the past.
-- **Windows\_App Branch:** Current active branch for the Android application.
+```powershell
+git remote set-url origin https://github.com/arxlan30/neo_message_test_app.git
+git push -u origin main
+```
 
+**Before pushing:** run `git status` and confirm no `.env` or `firebase-service-account.json` is listed.
 
-### **6.2 Workflow**
+---
 
-- Direct code push to branches (Pull Request process not in use).
+## Requirements
 
+- Flutter 3.5+ (this project uses [FVM](https://fvm.app))
+- Python 3.10+ (server)
+- Firebase project `neoone-d3486`
+- Supabase bucket for chat media (e.g. `neo_test`)
 
-### **6.3 Code Guidelines**
+---
 
-- Naming convention: `abc_xyz` format.
+## License / internal
 
-***
-
-
-## **7. Future Roadmap**
-
-- Backend integration with dedicated server infrastructure.
-- Support for **additional platforms** (iOS, Windows, Linux) as required.
-- Activation of **audio messaging** feature after OS-level sound issue resolution.
-- Continuous enhancements based on organizational and user requirements.
-
-***
-
-
-## **8. References**
-
-- [Flutter Documentation](https://docs.flutter.dev/)
+Neo One / Neonebula internal project. Contact the repo owner for access.
