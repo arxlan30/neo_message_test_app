@@ -37,9 +37,8 @@ class _DistributedNetworkSharingScreenState
   @override
   void initState() {
     super.initState();
-    _contactsFuture = ref
-        .read(ProviderService.contactsProvider)
-        .getContacts(); // fetch contacts once
+    final vm = ref.read(ProviderService.contactsProvider);
+    _contactsFuture = vm.loadContacts(showError: false).then((_) => vm.contacts);
   }
 
   bool get _isWholeNetwork => _target == _DistributionTarget.wholeNetwork;

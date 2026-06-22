@@ -8,8 +8,23 @@ import 'package:neo_messaging_app/features/chat_app_ui/src/widgets/message/pdf_r
 import 'package:neo_messaging_app/models/user_model.dart';
 import 'package:neo_messaging_app/services/provider_service.dart';
 
-class DistributedFilesScreen extends ConsumerWidget {
+class DistributedFilesScreen extends ConsumerStatefulWidget {
   const DistributedFilesScreen({super.key});
+
+  @override
+  ConsumerState<DistributedFilesScreen> createState() =>
+      _DistributedFilesScreenState();
+}
+
+class _DistributedFilesScreenState extends ConsumerState<DistributedFilesScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final vm = ref.read(ProviderService.contactsProvider);
+      if (!vm.loadedOnce) vm.loadContacts(showError: false);
+    });
+  }
 
   static const String _pdfUrl =
       'https://firebasestorage.googleapis.com/v0/b/neoone-d3486.firebasestorage.app/o/100G%20Networking%20Technology%20Overview%20-%20Slides%20-%20Toronto%20(August%202016).pdf?alt=media&token=1f2e993b-10e0-44f6-aa62-61db34a32eb9';
@@ -18,7 +33,7 @@ class DistributedFilesScreen extends ConsumerWidget {
       'https://firebasestorage.googleapis.com/v0/b/neoone-d3486.firebasestorage.app/o/scaled_1000000031.jpg?alt=media&token=3e65aeb8-25df-46ba-8c74-e61794e8c1d7';
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final contactsViewModel = ref.watch(ProviderService.contactsProvider);
     const barUserId = 'H78KuXtUXDnUXCPzFBzr';
     const barUserName = 'Bar Elbaum';
@@ -43,13 +58,10 @@ class DistributedFilesScreen extends ConsumerWidget {
         ),
         backgroundColor: AppColors.blueShade2,
       ),
-      body: FutureBuilder<List<User>>(
-        future: contactsViewModel.getContacts(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final contacts = snapshot.data ?? [];
+      body: contactsViewModel.loading && !contactsViewModel.loadedOnce
+          ? const Center(child: CircularProgressIndicator())
+          : Builder(builder: (context) {
+          final contacts = contactsViewModel.contacts;
 
           // Choose second user from contacts (first non-Bar user).
           final rawSecondUser = contacts.firstWhere(
@@ -161,8 +173,7 @@ class DistributedFilesScreen extends ConsumerWidget {
               ],
             ),
           );
-        },
-      ),
+        }),
     );
   }
 
