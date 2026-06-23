@@ -5,6 +5,8 @@ from typing import Any
 
 import firebase_admin
 from firebase_admin import credentials, firestore, storage
+from google.api_core import exceptions as google_exceptions
+from google.cloud.firestore_v1.base_query import FieldFilter
 
 from neo_server.config import Settings, get_settings
 
@@ -60,10 +62,14 @@ def find_user_by_neo_id(settings: Settings, neo_id: str) -> tuple[str, dict[str,
     query = (
         db()
         .collection(settings.users_collection)
-        .where(settings.user_neo_id_field, "==", neo_id)
+        .where(filter=FieldFilter(settings.user_neo_id_field, "==", neo_id))
         .limit(1)
     )
-    docs = list(query.stream())
+    try:
+        docs = list(query.stream(timeout=30))
+    except (google_exceptions.GoogleAPICallError, google_exceptions.RetryError) as error:
+        log.error("Firestore lookup failed for neo_id=%s: %s", neo_id, error)
+        return None
     if not docs:
         return None
     doc = docs[0]

@@ -10,14 +10,22 @@ class MediaUrlService {
   static final _gateway = NeoCommunicationGateway.instance;
 
   static String reference(String remotePath) {
-    if (ConnectionSession.isWindows) {
+    if (ConnectionSession.isIosDirectInternet) {
+      final trimmed = remotePath.trim();
+      if (trimmed.startsWith('http')) return trimmed;
+      return ApiService.resolveMediaUrl(remotePath);
+    }
+    if (ConnectionSession.usesDirectHttp) {
       return ApiService.resolveMediaUrl(remotePath);
     }
     return NeoCommunicationGateway.mediaReference(remotePath);
   }
 
   static bool needsResolve(String url) {
-    if (ConnectionSession.isWindows) {
+    if (ConnectionSession.isIosDirectInternet) {
+      return !url.startsWith('http') && !url.startsWith('file://');
+    }
+    if (ConnectionSession.usesDirectHttp) {
       return !url.startsWith('http') && !url.startsWith('file://');
     }
     return NeoCommunicationGateway.isNeoMediaReference(url) ||
@@ -27,7 +35,12 @@ class MediaUrlService {
   static Future<String> resolve(String urlOrPath) async {
     if (urlOrPath.startsWith('file://')) return urlOrPath;
 
-    if (ConnectionSession.isWindows) {
+    if (ConnectionSession.isIosDirectInternet) {
+      if (urlOrPath.startsWith('http')) return urlOrPath;
+      return ApiService.resolveMediaUrl(urlOrPath);
+    }
+
+    if (ConnectionSession.usesDirectHttp) {
       if (urlOrPath.startsWith('http')) return urlOrPath;
       final url = ApiService.resolveMediaUrl(urlOrPath);
       return url;
@@ -41,7 +54,7 @@ class MediaUrlService {
     return _gateway.resolveMediaUrl(urlOrPath);
   }
 
-  /// Windows: fetch media bytes through laptop IP server.
+  /// Fetch media bytes over device internet (full URL).
   static Future<List<int>> fetchBytes(String url) async {
     final response = await http.get(Uri.parse(url));
     return response.bodyBytes;

@@ -26,13 +26,16 @@ class ConversationChatViewModel extends BaseViewModel {
   bool connectionResponse = true;
 
   checkconnection(BuildContext context) async {
-    if (ConnectionSession.isWindows) {
+    if (ConnectionSession.showReconnectButton) {
       usbCheck = await context
           .read(ProviderService.connectionProvider)
           .checkUsbDevices();
       if (!usbCheck) {
         connectionResponse = false;
       }
+    } else if (ConnectionSession.isIosDirectInternet) {
+      usbCheck = true;
+      connectionResponse = await ApiService.isConnectionAvailable();
     } else {
       usbCheck = true;
       connectionResponse = await ApiService.isConnectionAvailable();

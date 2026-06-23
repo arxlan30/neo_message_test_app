@@ -4,6 +4,7 @@ server/firebase-service-account.json
 server/venv/
 **/.env
 **/firebase-service-account.json
+.specstory/
 
 # Python
 **/__pycache__/

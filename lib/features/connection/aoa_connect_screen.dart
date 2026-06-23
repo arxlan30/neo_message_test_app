@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:neo_messaging_app/constants/app_colors.dart';
 import 'package:neo_messaging_app/core/connection/neo_modem_os.dart';
+import 'package:neo_messaging_app/features/connection/connection_flow_app_bar.dart';
 import 'package:neo_messaging_app/features/aoa/aoa_test_screen.dart';
 import 'package:neo_messaging_app/features/authentication/login_screen.dart';
 import 'package:neo_messaging_app/services/api_service.dart';
@@ -127,6 +128,7 @@ class _AoaConnectScreenState extends ConsumerState<AoaConnectScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color.fromARGB(255, 243, 243, 243),
+      appBar: ConnectionFlowAppBar(title: _hostLabel),
       body: SafeArea(
         child: loading
             ? const Center(child: CircularProgressIndicator())

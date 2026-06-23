@@ -37,7 +37,7 @@ On app launch you pick the host OS:
 
 - **Windows** → connection code + USB to laptop (IP `:8080`)
 - **Android / macOS** → AOA USB to modem phone → server URL
-- **iOS** → coming soon
+- **iOS** → USB tether (direct Firestore/internet) or iPhone modem IP (same as Windows)
 
 ---
 

@@ -1,13 +1,12 @@
-import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:neo_messaging_app/constants/app_colors.dart';
 import 'package:neo_messaging_app/core/connection/connection_session.dart';
 import 'package:neo_messaging_app/core/connection/neo_modem_os.dart';
 import 'package:neo_messaging_app/features/connection/aoa_connect_screen.dart';
+import 'package:neo_messaging_app/features/connection/ios_connect_options_screen.dart';
 import 'package:neo_messaging_app/features/connection/windows_connect_screen.dart';
 import 'package:neo_messaging_app/services/state_service.dart';
-import 'package:neo_messaging_app/widgets/snack_bar.dart';
 
 /// First screen on every app launch — pick host OS / modem type.
 class OsSelectScreen extends StatefulWidget {
@@ -25,21 +24,20 @@ class _OsSelectScreenState extends State<OsSelectScreen> {
   }
 
   Future<void> _onOsSelected(NeoModemOs os) async {
-    if (os == NeoModemOs.ios) {
-      snackBar('iOS modem support is under development.', 'Coming soon',
-          ContentType.help);
-      return;
-    }
-
     await ConnectionSession.select(os);
 
     if (!mounted) return;
 
-    final next = os == NeoModemOs.windows
-        ? const WindowsConnectScreen()
-        : AoaConnectScreen(hostOs: os);
+    final Widget next;
+    if (os == NeoModemOs.windows) {
+      next = const WindowsConnectScreen();
+    } else if (os == NeoModemOs.ios) {
+      next = const IosConnectOptionsScreen();
+    } else {
+      next = AoaConnectScreen(hostOs: os);
+    }
 
-    StateService.pushReplacement(routeName: next);
+    StateService.push(routeName: next);
   }
 
   @override
@@ -62,7 +60,7 @@ class _OsSelectScreenState extends State<OsSelectScreen> {
               ),
               SizedBox(height: 8.h),
               Text(
-                'Choose the device that provides internet to your NEO phone.',
+                'Choose the device that provides communication to your NEO phone.',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13.sp, color: Colors.grey[600]),
               ),

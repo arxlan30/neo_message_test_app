@@ -26,7 +26,12 @@ Output: `build/macos/Build/Products/Release/macos_modem.app`
 
 ## USB / AOA status
 
-`macos/Runner/NeoAoaHostPlugin.swift` registers platform channels. Full **IOKit/libusb** bulk transfer is marked TODO — `connect` returns an error until implemented. TCP bridge UI and gateway testing work independently.
+Full **IOKit AOA 2.0** host implementation (ported from `neo_mac/`):
+
+- `macos/Runner/AoaUsbHostManager.swift` — USB enumerate, AOA handshake, bulk I/O
+- `macos/Runner/NeoAoaHostPlugin.swift` — Flutter platform channels
+
+Identity strings match `packages/neo_protocol` (`NeoMessaging` / `NeoOne` / `1.0`), same as the Android modem and NEO accessory filter.
 
 Entitlements include `com.apple.security.device.usb`.
 

@@ -34,7 +34,7 @@ class ChatScreen extends ConsumerWidget {
           return GestureDetector(
             onTap: () => FocusScope.of(context).unfocus(),
             child: Scaffold(
-              floatingActionButton: ConnectionSession.showWindowsReconnectButton &&
+              floatingActionButton: ConnectionSession.showReconnectButton &&
                       (!viewModelChat.usbCheck || !viewModelChat.connectionResponse)
                   ? FloatingActionButton.extended(
                       onPressed: () {
@@ -54,7 +54,8 @@ class ChatScreen extends ConsumerWidget {
                               }
                             } else {
                               snackBar(
-                                  'Connect NEO to your Windows laptop', 'Error',
+                                  ConnectionSession.hostReconnectUsbMessage,
+                                  'Error',
                                   ContentType.failure);
                             }
                           } catch (e) {

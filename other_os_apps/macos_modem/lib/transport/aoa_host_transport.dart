@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:neo_protocol/neo_protocol.dart';
 
@@ -38,8 +39,11 @@ class AoaHostTransport implements Transport, ReconnectingTransport {
 
   @override
   Future<void> connect() async {
-    _setState(TransportState.connecting);
     _ensureListening();
+
+    if (!isConnected) {
+      _setState(TransportState.connecting);
+    }
 
     try {
       await _methodChannel.invokeMethod<void>('connect');
@@ -47,7 +51,7 @@ class AoaHostTransport implements Transport, ReconnectingTransport {
       _setState(TransportState.disconnected);
     } on PlatformException catch (error) {
       _setState(TransportState.failed);
-      throw StateError('AOA host connect failed: ${error.message}');
+      debugPrint('AOA host connect: ${error.message}');
     }
   }
 

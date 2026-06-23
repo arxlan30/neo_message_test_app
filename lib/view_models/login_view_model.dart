@@ -141,10 +141,13 @@ class LoginViewmodel extends BaseViewModel {
 
     }
 
+    if (text.contains('Firebase is not configured')) {
+      return 'Direct internet needs google-services.json. From repo root run: '
+          'cd server && ./venv/bin/python fetch_google_services.py';
+    }
+
     if (text.contains('not connected')) {
-
       return 'AOA link lost during login. Reconnect USB and try again.';
-
     }
 
     return 'Login failed: $text';

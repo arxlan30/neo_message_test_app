@@ -48,7 +48,7 @@ def create_app() -> FastAPI:
     @app.post("/send")
     async def send_login(request: Request) -> PlainTextResponse:
         body: dict[str, Any] = await request.json()
-        log.debug("POST /send neo_id=%s", body.get("neo_id"))
+        log.info("POST /send neo_id=%s", body.get("neo_id"))
         result = handle_login(settings, body)
         return PlainTextResponse(result)
 

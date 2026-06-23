@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from google.cloud.firestore_v1 import Increment
+from google.cloud.firestore_v1.base_query import FieldFilter
 
 from neo_server.config import Settings
 from neo_server.firebase_client import db, get_user_doc
@@ -34,7 +35,7 @@ def _find_chat_between_users(
     for doc in (
         db()
         .collection(settings.conversations_collection)
-        .where("participantIds", "array_contains", user_a)
+        .where(filter=FieldFilter("participantIds", "array_contains", user_a))
         .stream()
     ):
         participant_ids = list((doc.to_dict() or {}).get("participantIds") or [])
@@ -121,7 +122,7 @@ def _get_conversations(settings: Settings, sender_id: str) -> str:
     query = (
         db()
         .collection(settings.conversations_collection)
-        .where("participantIds", "array_contains", sender_id)
+        .where(filter=FieldFilter("participantIds", "array_contains", sender_id))
     )
     items = [
         _serialize_conversation(doc.id, doc.to_dict() or {})

@@ -751,7 +751,7 @@ class ChatState extends ConsumerState<Chat> {
                                           viewModel.setState();
                                         },
                                         child:Scaffold(
-                                            floatingActionButton: ConnectionSession.showWindowsReconnectButton &&
+                                            floatingActionButton: ConnectionSession.showReconnectButton &&
                                                     (!viewModelChat.usbCheck ||
                                                         !viewModelChat.connectionResponse)
                                                 ? FloatingActionButton.extended(
@@ -772,7 +772,7 @@ class ChatState extends ConsumerState<Chat> {
                                                       }
                                                     } else {
                                                       snackBar(
-                                                          'Connect NEO to your Windows laptop',
+                                                          ConnectionSession.hostReconnectUsbMessage,
                                                           'Error',
                                                           ContentType.failure);
                                                     }
