@@ -2,6 +2,8 @@
 server/.env
 server/firebase-service-account.json
 server/venv/
+server_modem/venv/
+server.zip
 **/.env
 **/firebase-service-account.json
 .specstory/
